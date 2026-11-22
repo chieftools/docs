@@ -14,6 +14,7 @@ Use this guide when a domain uses Cloudflare nameservers and you want Domain Chi
 ## Choose your task
 
 - [Connect a Cloudflare account](#connect-a-cloudflare-account)
+- [Connect with an API token for selected zones](#connect-with-an-api-token)
 - [Enable DNSSEC for one domain](#enable-dnssec-for-one-domain)
 - [Enable DNSSEC for several domains](#enable-dnssec-for-several-domains)
 - [Test or remove a connection](#test-or-remove-a-connection)
@@ -37,6 +38,18 @@ See [Change nameservers and manage DNSSEC](/domainchief/nameservers-dnssec) for 
 
 1. Open **Settings** in Domain Chief.
 2. Find **Cloudflare Connections** and select **Connect account**.
+3. Sign in to Cloudflare if asked, review the access Domain Chief requests, and approve it.
+
+Cloudflare sends you back to **Settings**, where the connection appears with the Cloudflare account name and the type **OAuth**. Domain Chief asks to read your account settings and zones and to edit DNS, which it needs to enable DNSSEC and retrieve keys. The connection can reach every zone in the accounts you authorize.
+
+The connection renews itself, so you don't need to replace a token. If Cloudflare stops accepting it, for example because you revoked Domain Chief's access in Cloudflare, select **Connect account** again. Domain Chief updates the existing connection instead of adding a second one.
+
+### Connect with an API token
+
+Use an API token when Domain Chief should only reach selected zones.
+
+1. Open **Settings** in Domain Chief.
+2. Find **Cloudflare Connections**, open the menu next to **Connect account**, and choose **Connect with an API token**.
 3. Select **Create account API token** or **Create user API token**. An account token is recommended because it belongs to the Cloudflare account rather than one user.
 4. In Cloudflare, review the prefilled token name, permissions, and zone resources.
 5. Create the token and copy its value. Cloudflare shows the complete secret only once.
@@ -76,11 +89,13 @@ Allow access to every zone that Domain Chief should manage. The token can be res
   The token can change DNS settings for every zone in its allowed resources. Keep it private, grant only the permissions and zones listed above, and revoke it in Cloudflare if it is exposed.
 </Callout>
 
-After connecting, Domain Chief shows the Cloudflare account name and whether it uses an account or user token. A token that covers more than one account is shown as a connection to multiple accounts.
+After connecting, Domain Chief shows the Cloudflare account name and whether the connection uses **OAuth**, an **Account token**, or a **User token**. A connection that covers more than one account is shown as a connection to multiple accounts.
 
 ### Test or remove a connection
 
-In **Settings**, find **Cloudflare Connections** and use the plug button beside an account to test its token. A successful test also refreshes the account names shown in Domain Chief.
+In **Settings**, find **Cloudflare Connections** and use the plug button beside an account to test the connection. A successful test also refreshes the account names shown in Domain Chief.
+
+When an OAuth connection shows **Needs new permissions**, Domain Chief needs access that you haven't approved yet. Select **Reconnect** beside it and approve the access in Cloudflare.
 
 Use the delete button to disconnect an account. This removes Domain Chief's access but does not disable DNSSEC in Cloudflare or remove keys already registered for domains. Plan any DNSSEC or nameserver changes separately before disconnecting a connection that is still in use.
 
@@ -118,7 +133,15 @@ Bulk Cloudflare DNSSEC enablement is unavailable when the selection contains a `
 
 Check that **Account Settings: Read** is present and that the token can access the intended Cloudflare account. For an account token, the person creating it must also have enough Cloudflare access to create account-owned tokens.
 
-### Why does the connection fail?
+### Why does Cloudflare no longer accept the authorization?
+
+The OAuth connection was revoked or has expired at Cloudflare. Select **Connect account** in **Cloudflare Connections** and approve the access again. Domain Chief renews the existing connection.
+
+### Why does the connection say the authorization gives access to no accounts?
+
+The Cloudflare user you approved with has no account that Domain Chief can use. Sign in to Cloudflare as a member of the account that holds the zones, then select **Connect account** again.
+
+### Why does an API token connection fail?
 
 Create a new token from the links in the Domain Chief dialog and keep the prefilled permissions. Confirm that the token is active and that you copied the complete value. Do not use the Cloudflare Global API Key.
 
@@ -128,7 +151,7 @@ The domain must be recognized as using Cloudflare nameservers, and the current t
 
 ### Why can Domain Chief not access the zone?
 
-The connected token does not cover the Cloudflare account or zone. Edit or replace the token so its **Zone Resources** include that domain, then test the connection and try again.
+The connection does not cover the Cloudflare account or zone. For an OAuth connection, connect the Cloudflare account that holds the zone. For an API token, edit or replace the token so its **Zone Resources** include that domain. Then test the connection and try again.
 
 ### Why could DNSSEC not be enabled in Cloudflare?
 
