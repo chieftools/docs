@@ -9,7 +9,7 @@ import {Callout, Head} from "zudoku/components";
   <title>Connect an AI agent | FlowGuard</title>
 </Head>
 
-Use this guide to connect an MCP-compatible AI client to FlowGuard so it can investigate request logs and manage rules and actions for one team or all your teams.
+Use this guide to connect an MCP-compatible AI client to FlowGuard so it can investigate request logs, manage rules and actions, and upgrade proxies for one team or all your teams.
 
 ## Choose your task
 
@@ -18,6 +18,7 @@ Use this guide to connect an MCP-compatible AI client to FlowGuard so it can inv
 - [Try a request](#what-happens-next)
 - [Review the available tools](#available-tools)
 - [Let the agent change rules and actions](#allow-rule-and-action-changes)
+- [Let the agent upgrade a proxy](#allow-proxy-upgrades)
 - [Fix a connection or permission problem](#troubleshooting)
 
 ## Connect an AI client
@@ -67,6 +68,7 @@ After connecting, give the client a specific task. For example:
 - Find requests that returned a `5xx` status in the last 30 minutes.
 - Which countries and ASNs sent the most blocked requests today?
 - List my rules in evaluation order and explain what each one does.
+- Which of my proxies are not on the newest release?
 - Which of my teams received the most blocked requests today?
 
 The last example only works with **All my teams**. Start with a short time range, such as the last hour, and widen it only when the agent finds too little. The agent can only find logs that the team still retains, so an empty result means no retained log matched, not that the traffic never happened.
@@ -117,10 +119,12 @@ Your client may list every tool, but each tool only works when the connection ha
 
 | Tool | Action | Required scope |
 |---|---|---|
-| `list-servers` | List proxies and their configuration status | `flowguard:servers:read` |
+| `list-servers` | List proxies with their version, configuration status, and whether upgrades are allowed | `flowguard:servers:read` |
+| `list-proxy-releases` | List proxy releases, newest first, with when the automatic rollout starts upgrading to each one | `flowguard:servers:read` |
+| `upgrade-server` | Upgrade a proxy to the newest release right away | `flowguard:servers:write` |
 | `list-ip-lists` | List team and global IP lists that rules can use | `flowguard:ip_lists:read` |
 
-The agent cannot delete rules or actions, add or remove servers, or edit IP lists. Use the FlowGuard dashboard or the [REST API](/developers/flowguard) for those tasks.
+The agent cannot delete rules or actions, add, change, or remove servers, or edit IP lists. Use the FlowGuard dashboard or the [REST API](/developers/flowguard) for those tasks.
 
 ## Allow rule and action changes
 
@@ -139,11 +143,23 @@ Before you let the agent continue with a write, check that it states:
 
 After the change, ask the agent to read the rule again and check the proxies' configuration status. A disabled rule stays in your rule list without an action, so you can enable it again later.
 
+## Allow proxy upgrades
+
+FlowGuard upgrades proxies to new releases automatically, in batches. Ask the agent to upgrade a proxy when you want the newest release on it right away. It needs `flowguard:servers:write` for `upgrade-server`, which your client may ask you to approve, or you can reconnect and approve it.
+
+The agent can only upgrade a proxy that you can also upgrade from the dashboard: the server's **Allow upgrades** setting is on, the proxy is online, and its version supports remote upgrades. The agent should check this with `list-servers` and compare the version with `list-proxy-releases` first.
+
+<Callout type="caution" title="An upgrade restarts the proxy">
+  The proxy restarts once the new release is installed. Check that the agent names the server before you let it continue.
+</Callout>
+
+The upgrade finishes when the server reports the new version. If it does not report the new version within 10 minutes, the upgrade fails. Asking again while an upgrade is running returns that upgrade instead of starting another.
+
 ## Manage the connection
 
 ### Change permissions
 
-Start with read access. Approve write scopes only when you want the agent to change rules or actions, and reconnect without them when it no longer needs that access.
+Start with read access. Approve write scopes only when you want the agent to change rules or actions or upgrade proxies, and reconnect without them when it no longer needs that access.
 
 See [FlowGuard API scopes](/developers/flowguard/scopes) for the full scope hierarchy.
 
