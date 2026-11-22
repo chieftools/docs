@@ -9,7 +9,7 @@ import {Callout, Head} from "zudoku/components";
   <title>Connect an AI agent | Backup Chief</title>
 </Head>
 
-Use this guide to connect an MCP-compatible AI client to Backup Chief so it can check your backups, set up servers and backup jobs, and prepare downloads for one team or all your teams.
+Use this guide to connect an MCP-compatible AI client to Backup Chief so it can check your backups, investigate problems, find files to restore, set up servers and backup jobs, and prepare downloads for one team or all your teams.
 
 ## Choose your task
 
@@ -64,10 +64,13 @@ To switch between one team and all teams, reconnect the client and make a differ
 
 After connecting, give the client a specific task. For example:
 
+- What needs attention in my backups?
 - Which backup jobs did not complete a backup in the last 24 hours?
 - Show the log of the last failed backup of the Website files job and explain what went wrong.
 - Which servers are offline or run an outdated agent?
 - How much storage do the backups at each storage destination use?
+- Is the Database backup job getting slower or using more storage over the last 90 days?
+- Find `wp-config.php` in last night's snapshot of the Website files job and give me the commands to restore it.
 - Which of my teams have backup jobs that need attention?
 
 The last example only works with **All my teams**.
@@ -85,6 +88,16 @@ Your client may list every tool, but each tool only works when the connection ha
 
 `list-teams` is only available to connections authorized for **All my teams**. These connections name a team on every other tool call. Your default team is a hint for the agent, not an automatic choice.
 
+### Overview and incidents
+
+| Tool | Action | Required scope |
+|---|---|---|
+| `get-overview` | Show how the team's backups are doing and what needs attention first, like the dashboard, with the latest runs and the next scheduled backups | `backupchief:jobs:read` and `backupchief:servers:read` |
+| `list-incidents` | List open and closed alert incidents, such as failing backups, missed scheduled backups, and agents that stopped checking in | `backupchief:jobs:read` and `backupchief:servers:read` |
+| `get-incident` | Retrieve one incident with the runs that failed and recovered | `backupchief:jobs:read` and `backupchief:servers:read` |
+
+Ask the agent to start with `get-overview` when you want to know whether anything is wrong.
+
 ### Servers
 
 | Tool | Action | Required scope |
@@ -97,6 +110,8 @@ Your client may list every tool, but each tool only works when the connection ha
 | `update-server-agent` | Update the agent of a server | `backupchief:servers:write` |
 | `revoke-server` | Disconnect the agent of a server | `backupchief:servers:write` |
 | `delete-server` | Delete a server that never connected | `backupchief:servers:write` |
+| `dismiss-server-agent-update-failure` | Dismiss a failed agent update for the whole team without trying again | `backupchief:servers:write` |
+| `dismiss-server-reporting-gap` | Dismiss the warning that the agent may have lost some progress or log details | `backupchief:servers:write` |
 
 ### Storage
 
@@ -117,6 +132,8 @@ The agent never sees stored credentials. When it creates storage or rotates cred
 | `list-jobs` | List backup jobs and their status | `backupchief:jobs:read` |
 | `get-job` | Retrieve one backup job with its source, schedule, and retention | `backupchief:jobs:read` |
 | `list-job-repositories` | List the main repository and extra copies of a job | `backupchief:jobs:read` |
+| `get-job-stats` | Show a job's daily results, storage added, and backup duration over 30 days, 90 days, or a year | `backupchief:jobs:read` |
+| `get-job-recent-problems` | List the failed or partial backups of the last 7 days that the job page asks you to look at | `backupchief:jobs:read` |
 | `get-source-inspection` | Check the result of a source test | `backupchief:jobs:read` |
 | `inspect-source` | Ask a server's agent to test a backup source | `backupchief:jobs:write` |
 | `create-job` | Create a backup job from a successful source test | `backupchief:jobs:write` |
@@ -127,6 +144,7 @@ The agent never sees stored credentials. When it creates storage or rotates cred
 | `run-job-maintenance` | Start cleanup, pruning, or a recovery point recheck now | `backupchief:jobs:write` |
 | `retry-job-provisioning` | Continue a storage setup that stopped | `backupchief:jobs:write` |
 | `delete-job` | Delete a paused job, with or without its backups | `backupchief:jobs:write` |
+| `dismiss-job-recent-problems` | Dismiss a job's recent failed or partial backups for you, like **Dismiss** on the job page | `backupchief:jobs:write` |
 
 ### Runs and recovery points
 
@@ -135,8 +153,10 @@ The agent never sees stored credentials. When it creates storage or rotates cred
 | `list-runs` | List backups and maintenance runs | `backupchief:jobs:read` |
 | `get-run` | Retrieve one run | `backupchief:jobs:read` |
 | `get-run-log` | Read the end of a run's log | `backupchief:jobs:read` |
-| `list-snapshots` | List the snapshots of a job | `backupchief:jobs:read` |
+| `list-snapshots` | List the snapshots of a job, or of one run to find its database dumps | `backupchief:jobs:read` |
 | `get-snapshot` | Retrieve one snapshot | `backupchief:jobs:read` |
+| `list-snapshot-directory` | List the files and folders in a directory of a file backup snapshot | `backupchief:jobs:read` |
+| `get-snapshot-restore-commands` | Show the commands that restore a snapshot, or one directory of it, on your server | `backupchief:jobs:read` |
 | `cancel-run` | Cancel a pending or running run | `backupchief:jobs:write` |
 | `retry-run` | Retry a failed maintenance run | `backupchief:jobs:write` |
 | `keep-run-forever` | Exempt a recovery point from cleanup | `backupchief:jobs:write` |
@@ -154,7 +174,9 @@ The agent never sees stored credentials. When it creates storage or rotates cred
 | `expire-download` | Delete a ready download | `backupchief:downloads:write` |
 | `create-download-url` | Create a URL that downloads a ready ZIP | `backupchief:downloads:write` |
 
-The agent cannot save or confirm recovery documents, add extra copies, browse the files of a snapshot, restore backups, or manage alerts and Plesk. Use the Backup Chief dashboard for those tasks.
+Restore commands never include secrets. When a command needs the recovery password, it asks for it when you run it, and you find the password in the job's recovery document.
+
+The agent cannot run a restore itself, save or confirm recovery documents, add extra copies, change alert settings, or manage Plesk. Use the Backup Chief dashboard for those tasks, or run the restore commands the agent gives you.
 
 ## Allow changes
 
