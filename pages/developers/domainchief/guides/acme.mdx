@@ -16,6 +16,8 @@ Domain Chief has two endpoints for this: one publishes a challenge value and one
 Use an existing client when one fits:
 
 - [Certbot](#certbot) for servers that run Certbot.
+- [acme.sh](#acmesh) for servers that run acme.sh.
+- [lego](#lego) for servers that run lego.
 - [cert-manager](#cert-manager) for Kubernetes clusters.
 - [Caddy](#caddy) for sites served by Caddy.
 - The [libdns provider](#libdns) for Go programs that use libdns, such as CertMagic.
@@ -71,6 +73,31 @@ certbot certonly \
 ```
 
 Certbot stores the credentials path and reuses it for renewals. The plugin waits a fixed time for the record to reach the nameservers before Certbot asks for validation. Raise it with `--dns-domainchief-propagation-seconds` if validation fails because the record was not found.
+
+### acme.sh
+
+<ExternalLink href="https://github.com/acmesh-official/acme.sh">acme.sh</ExternalLink> 3.1.7 and later include the `dns_domainchief` DNS API. Run `acme.sh --upgrade` if you use an older version. Give acme.sh the token in an environment variable and request a certificate:
+
+```bash
+export DOMAINCHIEF_API_TOKEN="$TOKEN"
+acme.sh --issue --dns dns_domainchief -d example.com -d '*.example.com'
+```
+
+acme.sh saves the token in `~/.acme.sh/account.conf` and reuses it for renewals.
+
+The plugin waits until every hosted DNS nameserver serves each challenge value before acme.sh asks for validation, so you don't need `--dnssleep`. This usually takes one to three minutes per name. In DNS alias mode, a `--domain-alias` that does not start with `_acme-challenge.` also needs the `domainchief:dns:write` scope, and acme.sh does not wait for those records. The <ExternalLink href="https://github.com/acmesh-official/acme.sh/wiki/dnsapi2#dns_domainchief">acme.sh wiki</ExternalLink> describes the options.
+
+### lego
+
+<ExternalLink href="https://go-acme.github.io/lego/">lego</ExternalLink> v5.7.0 and later include the `domainchief` DNS provider. Give lego the token in an environment variable and request a certificate:
+
+```bash
+DOMAINCHIEF_API_TOKEN="$TOKEN" \
+DOMAINCHIEF_PROPAGATION_TIMEOUT=600 \
+lego run --dns domainchief -d example.com -d '*.example.com'
+```
+
+The provider waits until every hosted DNS nameserver serves each challenge value before lego asks for validation. This usually takes one to three minutes per name, but lego stops waiting after 120 seconds by default. Set `DOMAINCHIEF_PROPAGATION_TIMEOUT` to `600` so a slower update doesn't fail the request. The <ExternalLink href="https://go-acme.github.io/lego/dns/domainchief/">lego provider documentation</ExternalLink> lists every option.
 
 ### cert-manager
 
