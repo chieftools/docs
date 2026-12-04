@@ -16,6 +16,7 @@ Every product sends webhooks the same way. Requests are signed following the [St
 Products that send webhooks:
 
 - [Backup Chief](/developers/backupchief/webhooks)
+- [Cert Chief](/developers/certchief/webhooks)
 - [Domain Chief](/developers/domainchief/api/webhooks)
 - [FlowGuard](/developers/flowguard/webhooks)
 - [Server Chief](/developers/serverchief/webhooks)
@@ -30,7 +31,7 @@ Add an endpoint in the product's settings under **Webhooks**. Each endpoint has:
 
 You can also manage endpoints through the product's API. Its webhook page shows how.
 
-Send a test event from the endpoint's page to check your receiver before relying on it. The test event has the type `webhook_endpoint.test`. Its `data.object` describes the endpoint itself.
+Send a test event from the endpoint's page to check your receiver before relying on it. The test event has the type `webhook_endpoint.test`. Its `data.object` describes the endpoint itself, or `data.endpoint` in Cert Chief.
 
 Endpoints belong to one team in one product. To receive events from several products, add an endpoint in each.
 
@@ -76,8 +77,9 @@ The `User-Agent` names the product that sent the request.
 - `timestamp` is when the event happened, in UTC. It does not change on retries.
 - `api_version` is the version of the body's format.
 - `data.object` is the resource the event is about. Most products send it in the same shape as their API returns it at the time of the event. Domain Chief sends a reference with the resource's type and ID instead, which you use to retrieve its current state. Some events add fields next to `object`, such as why an alert resolved.
+- Cert Chief builds `data` with its GraphQL API. Its `data` is the result of a GraphQL fragment on the event's payload type and has no `object` field. [How payloads are built](/developers/certchief/webhooks#how-payloads-are-built) explains it.
 
-Each product's webhook page links every event type to its page in the API reference, and the product's OpenAPI document lists its events under `webhooks`.
+Each product's webhook page links every event type to its page in the API reference. The OpenAPI document of a product with a REST API lists its events under `webhooks`.
 
 The request body is the exact text that was signed. Read the raw body for verification before you parse it as JSON.
 

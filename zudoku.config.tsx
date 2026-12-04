@@ -683,6 +683,11 @@ const config: ZudokuConfig = {
                             label: 'Introduction',
                         },
                         {
+                            type: 'doc',
+                            file: '/developers/certchief/webhooks',
+                            label: 'Webhooks',
+                        },
+                        {
                             type: 'category',
                             label: 'API',
                             collapsible: true,

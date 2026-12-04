@@ -40,7 +40,17 @@ This scope also covers certificates you reach through another object, such as th
 
 | Scope | Access |
 |---|---|
-| `certchief:notifications:read` | List and view notifications, including the notifications of a domain or certificate |
+| `certchief:notifications:read` | List and view notifications, including the notifications of a domain or certificate, and the team's notification channels with the notifications each one receives |
+| `certchief:notifications:write` | Add, test, and delete notification channels, turn them on and off, and choose which notifications they receive. Also grants notification reads. |
+
+### Webhooks
+
+| Scope | Access |
+|---|---|
+| `certchief:webhooks:read` | List webhook endpoints, events, and deliveries with each attempt's request and response, including the payload of every event |
+| `certchief:webhooks:write` | Add, change, and delete webhook endpoints, read and rotate their signing secrets, and send test events and resends. Also grants webhook reads. |
+
+The [webhooks guide](/developers/certchief/webhooks) shows how to set up an endpoint from code. Listing the event types with `webhookEventTypes` needs no scope.
 
 <Callout type="info">
 Scopes are hierarchical. `certchief:domains:write` includes `certchief:domains:read`. `certchief:read` grants every read scope, `certchief:write` grants every write and read scope, and `certchief` grants everything.
@@ -96,6 +106,14 @@ certchief:domains:write
 ```
 
 The token can start monitoring a new domain with `domainWatch` and stop with `domainUnwatch`. Write access includes domain reads, so it can also check which domains are already monitored.
+
+### Manage webhook endpoints
+
+```text
+certchief:webhooks:write
+```
+
+The token can add webhook endpoints, read and rotate their signing secrets, send test events, and read the delivery log. It cannot read domains or certificates, which the webhook payloads already contain.
 
 ### Read everything
 
