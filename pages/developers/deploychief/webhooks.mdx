@@ -1,0 +1,309 @@
+---
+title: Deploy Chief webhooks
+description: React to deployments and rollbacks that are requested, start, succeed, fail, or are cancelled with signed webhook requests from Deploy Chief.
+---
+
+import {Head} from "zudoku/components";
+
+<Head>
+  <title>Webhooks | Deploy Chief</title>
+</Head>
+
+Deploy Chief sends a webhook when a deployment or rollback is requested, starts running on the servers, succeeds, fails, or is cancelled. Use them to post releases in a chat channel, mark a release as deployed in your issue tracker, or page someone when a production deployment fails, without polling the API.
+
+Deliveries are signed, retried, and logged the same way in every Chief Tools product. Read [Receive webhooks](/developers/webhooks) first for verification, responses, retries, and duplicates. This page covers what is specific to Deploy Chief, most of all how its payloads are built.
+
+## Set up an endpoint
+
+Open **Settings** in Deploy Chief, choose **Webhooks**, and add an endpoint. Then send it a test event from the endpoint's page. Deliveries come with the `User-Agent` `DeployChief-Webhooks/1.0`.
+
+Every member of the team can manage its endpoints. When deliveries to an endpoint keep failing, and when Deploy Chief disables it after failing for days, every member gets an e-mail.
+
+### Add an endpoint from code
+
+Endpoints are managed through the [GraphQL API](/api/deploychief) with a token that has the `deploychief:webhooks:write` [scope](/developers/deploychief/scopes#webhook-scopes). [`webhookEndpointCreate`](/api/deploychief/mutation/webhookEndpointCreate) adds one:
+
+```http
+POST /api/graphql HTTP/1.1
+Host: deploy.chief.app
+Authorization: Bearer $TOKEN
+Content-Type: application/json
+
+{
+  "query": "mutation ($input: WebhookEndpointCreateInput!) { webhookEndpointCreate(input: $input) { endpoint { id secret } status { success errors { name messages } } } }",
+  "variables": {
+    "input": {
+      "url": "https://example.com/webhooks/chief",
+      "description": "Release notes",
+      "events": ["deployment.succeeded", "deployment.failed"]
+    }
+  }
+}
+```
+
+```json
+{
+  "data": {
+    "webhookEndpointCreate": {
+      "endpoint": {
+        "id": "webhook_01m90mchwfnezcjb0zdn7pf3pm",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      },
+      "status": {"success": true, "errors": null}
+    }
+  }
+}
+```
+
+Use `["*"]` as `events` to receive every event, including types added later. Store the `secret` with your other secrets. You can read it again later through the endpoint's `secret` field, which also needs the write scope.
+
+When `status.success` is `false`, `endpoint` is `null` and `status.errors` names the input field that is wrong, such as `url` or `events.0`. The same happens when your plan has no room for another endpoint.
+
+### Send a test event
+
+[`webhookEndpointSendTest`](/api/deploychief/mutation/webhookEndpointSendTest) sends the endpoint a `webhook_endpoint.test` event, whether or not it subscribed to any event:
+
+```json
+{
+  "query": "mutation ($input: WebhookEndpointInput!) { webhookEndpointSendTest(input: $input) { delivery { id status } status { success } } }",
+  "variables": {"input": {"id": "$ENDPOINT_ID"}}
+}
+```
+
+The test event's `data` holds the endpoint it was sent to:
+
+```json
+{
+  "id": "event_01m90mcz0kx6fjr6bsq32brfb0",
+  "type": "webhook_endpoint.test",
+  "timestamp": "2026-12-06T13:37:48.050Z",
+  "api_version": "v1",
+  "data": {
+    "endpoint": {
+      "id": "webhook_01m90mchwfnezcjb0zdn7pf3pm",
+      "url": "https://example.com/webhooks/chief",
+      "description": "Release notes"
+    }
+  }
+}
+```
+
+## How payloads are built
+
+Most Chief Tools products send the resource an event is about as `data.object`. Deploy Chief builds `data` with GraphQL instead. Every event type has its own payload type in the Deploy Chief schema, and `data` is the result of a fragment on that type. The body reads like the `data` of a GraphQL response, and its fields have the same names and types as in the API.
+
+For `deployment.failed`, the payload type is [`DeploymentFailedWebhookEvent`](/api/deploychief/object/DeploymentFailedWebhookEvent), with the deployment and the steps that failed. The fragment picks these fields from it:
+
+```graphql
+fragment DeploymentFailed on DeploymentFailedWebhookEvent {
+  deployment {
+    id
+    type
+    state
+    commit {
+      sha
+      message
+      # more fields
+    }
+    app {
+      id
+      name
+      # more fields
+    }
+    environment {
+      id
+      name
+      # more fields
+    }
+    permalink
+    # more fields
+  }
+  failedSteps {
+    id
+    name
+    server {
+      id
+      name
+    }
+    startedAt
+    finishedAt
+  }
+}
+```
+
+Every event sends the deployment with the same fields, so one handler can read `data.deployment` for every event type.
+
+### Read the fragment of an event
+
+[`webhookEventTypes`](/api/deploychief/query/webhookEventTypes) lists every event type with its payload type and the complete fragment its `data` is built with. It needs no scope:
+
+```json
+{"query": "{ webhookEventTypes { type group description payloadType document } }"}
+```
+
+```json
+{
+  "data": {
+    "webhookEventTypes": [
+      {
+        "type": "deployment.failed",
+        "group": "Deployments",
+        "description": "A deployment or rollback failed, the release that was live stays live.",
+        "payloadType": "DeploymentFailedWebhookEvent",
+        "document": "fragment DeploymentFailed on DeploymentFailedWebhookEvent { ... }"
+      }
+    ]
+  }
+}
+```
+
+### Generate types for your receiver
+
+The fragment and the schema together describe exactly what `data` holds. Save the `document` of each event you handle as a `.graphql` file, download the schema from `https://deploy.chief.app/api/graphql/schema`, and point your GraphQL code generator at both. You get a type for each payload without writing it by hand.
+
+### Fields can be added
+
+New fields can appear in a fragment, and with them in `data`. Ignore fields your receiver does not know. Enums such as `state`, `actor`, and `provider` can get new values, so handle an unknown value without failing the whole event.
+
+`data` shows the deployment at the moment the event happened. To get its current state or the output of its steps, query it with the `id` from the payload, or open its `permalink` in Deploy Chief.
+
+## Events
+
+Each event type links to its payload type in the [API reference](/api/deploychief), with a description of every field.
+
+### Deployments
+
+| Type | Sent when |
+|---|---|
+| [`deployment.created`](/api/deploychief/object/DeploymentCreatedWebhookEvent) | A deployment or rollback was requested, by a team member, an API token, a deploy trigger URL, or a push to the environment's branch. It waits to start. |
+| [`deployment.started`](/api/deploychief/object/DeploymentStartedWebhookEvent) | A deployment or rollback started running its steps on the servers. |
+| [`deployment.succeeded`](/api/deploychief/object/DeploymentSucceededWebhookEvent) | A deployment or rollback finished, and its release is live. |
+| [`deployment.failed`](/api/deploychief/object/DeploymentFailedWebhookEvent) | A deployment or rollback failed. The release that was live stays live. |
+| [`deployment.cancelled`](/api/deploychief/object/DeploymentCancelledWebhookEvent) | A deployment or rollback was cancelled before it finished, by a team member or by a newer deployment of the same environment. |
+
+A deployment sends `deployment.created` first and ends with one of `deployment.succeeded`, `deployment.failed`, or `deployment.cancelled`. `deployment.started` comes in between, unless the deployment was cancelled while it waited or could not start.
+
+`deployment.failed` carries `failedSteps`, one step for each server it failed on, with the step's `name`, such as `Deploy code` or the name of your deployment script. `failedSteps` is empty when the deployment failed before any step ran, such as when the application has no servers.
+
+### Rollbacks
+
+A rollback is a deployment with `type` set to `ROLLBACK`, and it sends the same events. Its `rollbackDeploymentId` is the ID of the earlier deployment whose release it brings back. For a regular deployment, `type` is `DEPLOY` and `rollbackDeploymentId` is `null`.
+
+### Who started it
+
+`actor` tells how the deployment was requested: `USER` from Deploy Chief, `TOKEN` through the API with a team access token, `TRIGGER` through a deploy trigger URL, and `WEBHOOK` for a push to the repository. It is `UNKNOWN` when Deploy Chief cannot tell.
+
+## Examples
+
+### A deployment failed
+
+```json
+{
+  "id": "event_01m91a2h7k3q8x5c9vz4w6t1yb",
+  "type": "deployment.failed",
+  "timestamp": "2026-12-06T14:12:51.408Z",
+  "api_version": "v1",
+  "data": {
+    "deployment": {
+      "id": "0467c3c5-f3fe-4ee9-9c1e-4d4cfb9ae8a2",
+      "type": "DEPLOY",
+      "state": "FAILED",
+      "actor": "WEBHOOK",
+      "ref": "main",
+      "rollbackDeploymentId": null,
+      "commit": {
+        "sha": "ce5dff0ef7a61cd27393160ce5bc0f6065bccca7",
+        "shortSha": "ce5dff0e",
+        "message": "Fix the checkout",
+        "author": {"name": "Jane Doe", "email": "jane@example.com"},
+        "permalink": "https://github.com/acme/shop/commit/ce5dff0ef7a61cd27393160ce5bc0f6065bccca7"
+      },
+      "app": {
+        "id": "770d9cca-4d65-4a17-a098-6ce21072ae79",
+        "name": "Shop",
+        "repository": {
+          "name": "shop",
+          "provider": "GITHUB",
+          "owner": {"name": "acme"},
+          "permalink": "https://github.com/acme/shop"
+        },
+        "permalink": "https://deploy.chief.app/team/acme1234/apps/770d9cca-4d65-4a17-a098-6ce21072ae79"
+      },
+      "environment": {
+        "id": "033f419d-f853-42a2-87b5-a2f21bff41b4",
+        "name": "Production",
+        "slug": "production",
+        "branch": "main",
+        "url": "https://shop.example.com"
+      },
+      "startedAt": "2026-12-06T14:12:46+00:00",
+      "finishedAt": "2026-12-06T14:12:51+00:00",
+      "createdAt": "2026-12-06T14:12:44+00:00",
+      "permalink": "https://deploy.chief.app/team/acme1234/apps/770d9cca-4d65-4a17-a098-6ce21072ae79/deployments/0467c3c5-f3fe-4ee9-9c1e-4d4cfb9ae8a2/view"
+    },
+    "failedSteps": [
+      {
+        "id": "6f0b3c1e-2d4a-4e8b-9c7f-1a2b3c4d5e6f",
+        "name": "Install Composer dependencies",
+        "server": {"id": "2aa099de-49f9-40cd-9311-70c3d7ea39c3", "name": "web-01"},
+        "startedAt": "2026-12-06T14:12:49+00:00",
+        "finishedAt": "2026-12-06T14:12:51+00:00"
+      }
+    ]
+  }
+}
+```
+
+### A rollback succeeded
+
+```json
+{
+  "id": "event_01m91a9q4d2v7n6e3hs8k1x0rc",
+  "type": "deployment.succeeded",
+  "timestamp": "2026-12-06T14:20:07.112Z",
+  "api_version": "v1",
+  "data": {
+    "deployment": {
+      "id": "b84d20b9-ec95-415c-abb6-e58a157c03ab",
+      "type": "ROLLBACK",
+      "state": "SUCCESS",
+      "actor": "USER",
+      "ref": "main",
+      "rollbackDeploymentId": "9d1c7a52-3e8f-4b6a-a0d4-5f2e8c1b7a90",
+      "commit": {
+        "sha": "1b55c0045554c4f0fca2f138b1b8989214ccf97c",
+        "shortSha": "1b55c004",
+        ...
+      },
+      "environment": {"id": "033f419d-f853-42a2-87b5-a2f21bff41b4", "name": "Production", ...},
+      "finishedAt": "2026-12-06T14:20:06+00:00",
+      ...
+    }
+  }
+}
+```
+
+## Manage endpoints and deliveries
+
+The [`team`](/api/deploychief/object/Team) query has the team's webhook endpoints, events, and deliveries, with the `deploychief:webhooks:read` scope. This request lists each endpoint with the attempts of the last 24 hours and its latest failed deliveries:
+
+```json
+{
+  "query": "{ team { webhookEndpoints { id url status failingSince stats { attempts successRate } deliveries(status: FAILED, first: 5) { data { id event { type } lastResponseStatus } } } } }"
+}
+```
+
+- [`webhookDelivery`](/api/deploychief/object/Team) returns one delivery with every attempt, including the request headers and the response your receiver gave.
+- [`webhookEvents`](/api/deploychief/object/Team) lists events with the exact `payload` every delivery sent.
+- [`webhookDeliveryResend`](/api/deploychief/mutation/webhookDeliveryResend) sends a delivery again, and [`webhookEventResend`](/api/deploychief/mutation/webhookEventResend) sends an event to another of the team's endpoints.
+
+`payload`, `requestHeaders`, and the response `headers` are `JSON` fields. They arrive as JSON-encoded strings, so parse them before you use them.
+
+## Common integrations
+
+- **Release announcements.** Subscribe to `deployment.succeeded` and post the application, environment, and commit message in a chat channel. Use `type` to say whether it was a rollback.
+- **Failure alerts.** Subscribe to `deployment.failed` and page someone when `data.deployment.environment.slug` is `production`. Link to the deployment's `permalink`, which shows the output of every step in `failedSteps`.
+- **Issue tracking.** Subscribe to `deployment.succeeded` and mark the issues mentioned in `commit.message` as released to the environment.
+- **Deployment dashboard.** Subscribe to every event and store the latest state per environment. Load the current state once with `team { apps { deployments } }`, the [deployments of each application](/api/deploychief/object/App), and again to catch up after your receiver was down for longer than the retries last.
+
+Events are kept for 30 days. For anything older, query the deployments from the API.

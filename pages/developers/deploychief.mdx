@@ -26,6 +26,15 @@ Looking for help using Deploy Chief in the browser? Go to the [Deploy Chief docu
     </p>
   </Link>
   <Link
+    to="/developers/deploychief/webhooks"
+    className="rounded-xl border bg-card p-5 text-card-foreground transition-colors hover:border-primary/50 hover:bg-muted/50"
+  >
+    <div className="font-semibold">Webhooks</div>
+    <p className="mt-1.5 text-sm text-muted-foreground">
+      Receive signed requests when deployments start, succeed, or fail.
+    </p>
+  </Link>
+  <Link
     to="/api/deploychief"
     className="rounded-xl border bg-card p-5 text-card-foreground transition-colors hover:border-primary/50 hover:bg-muted/50"
   >
@@ -127,6 +136,8 @@ A successful request returns the new deployment in the `QUEUED` state:
 ```
 
 Each successful request queues a new deployment. If the request fails without a response, check the application's recent deployments before you send it again.
+
+To hear about the result instead of polling for it, subscribe an endpoint to the deployment [webhooks](/developers/deploychief/webhooks).
 
 ### Wait for the result
 

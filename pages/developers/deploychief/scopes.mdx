@@ -64,6 +64,15 @@ Scopes limit what an access token can do in Deploy Chief. Choose them when you c
 |---|---|
 | `deploychief:integrations:read` | List the connected repository providers, GitLab and Bitbucket accounts, and Sentry organizations and projects |
 
+### Webhook scopes
+
+| Scope | Access |
+|---|---|
+| `deploychief:webhooks:read` | List webhook endpoints, events, and deliveries with each attempt's request and response, including the payload of every event |
+| `deploychief:webhooks:write` | Add, change, and delete webhook endpoints, read and rotate their signing secrets, and send test events and resends. Also grants webhook reads. |
+
+The [webhooks guide](/developers/deploychief/webhooks) shows how to set up an endpoint from code. Listing the event types with `webhookEventTypes` needs no scope.
+
 Each write scope includes the read scope of the same resource. For example, `deploychief:deployments:write` can also list and view deployments.
 
 ## Understand environment secrets
@@ -137,3 +146,11 @@ deploychief:servers:write deploychief:environments:write
 ```
 
 Add `deploychief:environments:secrets:write` only when the tool also writes the environment file.
+
+### Manage webhook endpoints
+
+```text
+deploychief:webhooks:write
+```
+
+The token can add webhook endpoints, read and rotate their signing secrets, send test events, and read the delivery log. It cannot read applications or deployments, which the webhook payloads already contain.
