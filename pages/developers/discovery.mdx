@@ -112,3 +112,80 @@ An OAuth grant may also select a team. Keep that team context attached to the co
 When a grant selects a team, its ID token and token introspection data include `team_role`. Use this claim together with the granted scopes, not instead of them. Account Chief only authorizes connected apps for Owner and Member memberships; Billing memberships are not available for OAuth team selection.
 
 If the user leaves the selected team or changes to Billing, credentials tied to that team stop working. Handle an API `401` or an `invalid_grant` refresh response by clearing the connection and asking the user to authorize again.
+
+## Restrict access to specific resources
+
+Ask for a restricted grant when your application only needs some of the user's resources. A certificate tool that publishes ACME challenges for `example.com` has no reason to reach the user's other domains. Every access token from a restricted grant only reaches the listed resources, with the permissions its scopes grant.
+
+Account Chief implements this with RFC 9396 `authorization_details`. The format matches [restricted personal and team tokens](/developers/authentication#restrict-a-token-to-specific-resources), so product APIs treat both the same way.
+
+### Find the supported types
+
+The discovery documents list the resource types you can restrict a grant to in `authorization_details_types_supported`:
+
+```json
+{
+  "authorization_details_types_supported": ["domainchief:domain", "domainchief:contact"]
+}
+```
+
+Read the list from discovery instead of hard-coding it, because more products will add types. Each product's scope reference explains what its types cover. For Domain Chief, see [Restrict a token to specific domains](/developers/domainchief/api/scopes#restrict-a-token-to-specific-domains).
+
+### Request the restriction
+
+Add `authorization_details` to the authorization request. Its value is a JSON array with one object per resource, and each object has exactly a `type` and an `identifier`:
+
+```json
+[
+  {"type": "domainchief:domain", "identifier": "example.com"}
+]
+```
+
+URL-encode the JSON and send it with the other authorization parameters:
+
+```http
+GET /login/oauth/authorize?client_id=$CLIENT_ID&redirect_uri=https%3A%2F%2Fcerts.example%2Foauth%2Fcallback&response_type=code&scope=domainchief%3Aacme%3Awrite&authorization_details=%5B%7B%22type%22%3A%22domainchief%3Adomain%22%2C%22identifier%22%3A%22example.com%22%7D%5D&state=$STATE&code_challenge=$CODE_CHALLENGE&code_challenge_method=S256 HTTP/1.1
+Host: account.chief.app
+```
+
+The device flow accepts the same parameter in the form body of the device authorization request.
+
+A valid request follows these rules:
+
+- `scope` includes at least one scope of every product whose resources you list.
+- You list at most 100 resources per product.
+- You send `authorization_details` once, in the query string or in the form body.
+
+Account Chief normalizes identifiers. Domain names become lowercase ASCII without a trailing dot, so `Bücher.example.` is granted as `xn--bcher-kva.example`. Compare against the granted value in the token response, not the value you sent.
+
+### Handle rejected restrictions
+
+Account Chief rejects a restriction it cannot fully apply instead of ignoring part of it. That includes unsupported types, an entry without an `identifier`, an invalid identifier, and members it does not support, such as `actions` or `locations`. A partly applied restriction could give the token more access than you asked for.
+
+The error is `invalid_authorization_details`. The authorization endpoint sends it to your redirect URI with your `state`. The device authorization endpoint returns it as a `400` JSON response. Retrying the same value fails again, so fix the request first.
+
+### Tell the user what they approve
+
+The authorization screen lists the restricted resources under each product's permissions. The user cannot add or remove resources. When the user declines every permission of a product, the grant has no access to that product and its resources are left out of the grant.
+
+### Store the granted resources
+
+The token response includes the granted `authorization_details`:
+
+```json
+{
+  "access_token": "cto_...",
+  "token_type": "bearer",
+  "expires_in": 43200,
+  "scope": "domainchief:acme:write",
+  "authorization_details": [
+    {"type": "domainchief:domain", "identifier": "example.com"}
+  ]
+}
+```
+
+Store it with the connection next to the granted `scope`. A response without `authorization_details` means the grant is not restricted. Tokens from a refresh keep the restriction, and token introspection returns it as well.
+
+You can leave `authorization_details` out of token requests, or repeat the granted value exactly. Any other value, including a shorter list, returns `invalid_authorization_details`. To change the resources, send the user through authorization again.
+
+A request for a resource outside the grant fails the same way as with a restricted personal token. Domain Chief, for example, returns `404` for a domain that is not listed and `403` with code `token.resource_not_allowed` for operations the restriction blocks.

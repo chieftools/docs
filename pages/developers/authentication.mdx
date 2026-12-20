@@ -49,6 +49,8 @@ When you create the token, select **Only selected resources** under the product 
 
 You cannot change the resources of an existing token. Create a new token instead, and revoke the old one once you have switched.
 
+OAuth applications can ask for the same restriction when a user connects their account. See [Restrict access to specific resources](/developers/discovery#restrict-access-to-specific-resources).
+
 Products receive the restriction as RFC 9396 `authorization_details`, a list of objects with a `type` such as `domainchief:domain` and the `identifier` of an allowed resource.
 
 ## Send the token

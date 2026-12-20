@@ -113,6 +113,8 @@ A restricted token:
 - Publishes ACME challenges on the most specific listed domain that matches the challenge name.
 - Cannot manage webhook endpoints, which receive the events of every domain and contact of the team. The webhooks API returns `403` with code `token.resource_not_allowed`.
 
+OAuth applications restrict a grant with the `domainchief:domain` and `domainchief:contact` authorization details types, and the token behaves the same way. See [Restrict access to specific resources](/developers/discovery#restrict-access-to-specific-resources).
+
 For example, a token for Certbot that only issues certificates for `example.com`:
 
 ```text
