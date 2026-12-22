@@ -70,11 +70,12 @@ Content-Type: application/json
   "name": "Shop production",
   "channel_types": ["private", "presence"],
   "client_events": false,
-  "subscription_counts": false
+  "subscription_counts": false,
+  "authorized_connections": false
 }
 ```
 
-`channel_types` sets which channel types clients may subscribe to: `public`, `private`, `presence`, and the `cache` and `encrypted` variants. `subscription_counts` tells subscribers [how many subscriptions their channel has](/developers/socketchief/channels#subscription-counts). Leave out these fields to allow private and presence channels without client events or subscription counts.
+`channel_types` sets which channel types clients may subscribe to: `public`, `private`, `presence`, and the `cache` and `encrypted` variants. `subscription_counts` tells subscribers [how many subscriptions their channel has](/developers/socketchief/channels#subscription-counts). `authorized_connections` disconnects clients that [do not sign in or join a private or presence channel](/developers/socketchief/channels#authorized-connections). Leave out these fields to allow private and presence channels with the other settings turned off.
 
 The `201 Created` response contains the application and its `credentials`:
 
@@ -86,6 +87,7 @@ The `201 Created` response contains the application and its `credentials`:
     "channel_types": ["private", "presence"],
     "client_events": false,
     "subscription_counts": false,
+    "authorized_connections": false,
     "credentials": {
       "app_id": "9d8f6a52-3c1e-4b7a-9f2d-5e6c7b8a9d0e",
       "key": "9d8f6a52-3c1e-4b7a-9f2d-5e6c7b8a9d0e",

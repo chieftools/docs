@@ -14,7 +14,7 @@ Socket Chief works with Pusher client and server libraries and supports the same
 - An event can carry 100 KB of data, where Pusher documents 10 KB.
 - A presence channel can have 500 members, where Pusher documents 100.
 
-Two Pusher features do not work on Socket Chief. Check the [differences from Pusher](#differences-from-pusher) before you move an existing app.
+Socket Chief has no fallback for networks that block WebSockets. See the [differences from Pusher](#differences-from-pusher).
 
 ## Channel types
 
@@ -153,6 +153,23 @@ Pusher client libraries keep the connection alive for you. If you write your own
 
 A client must also keep up with the events it receives. Socket Chief disconnects a client that has 512 messages waiting. The client library reconnects, but events sent in the meantime are lost.
 
+### Authorized connections
+
+Anyone with your app key can open a connection, although they can only subscribe to public channels. To keep out clients your server does not know, turn on **Authorized connections** on the application page, or send `authorized_connections` when you [update the app](/api/socketchief/apps#update-an-app).
+
+A client then has 30 seconds after connecting to do one of these:
+
+- Sign in with `pusher.signin()`.
+- Subscribe to a private or presence channel.
+
+Otherwise, Socket Chief closes the connection with code `4009`. Once a client is authorized, it stays connected, also when it leaves the channel. Clients that were already connected when you turned the setting on are not affected.
+
+Pusher client libraries do not reconnect after this code. If your visitors can sign in later, call `pusher.connect()` again when they do.
+
+<Callout type="caution" title="Public channels are not enough">
+  Clients that only use public channels are disconnected when you turn this on. Make sure every client signs in or uses a private or presence channel first.
+</Callout>
+
 ### Webhooks
 
 Your endpoint has 10 seconds to return a `2xx` status. Socket Chief tries each delivery up to three times, waiting 10 seconds before the second attempt and 60 seconds before the third.
@@ -206,7 +223,7 @@ Socket Chief drops the event and sends the client a `pusher:error`. The connecti
 | `1009` | The client sent a message over 256 KB |
 | `4001` | The application was deleted |
 | `4007`, `4008` | The protocol version is not supported or missing |
-| `4009` | Your server terminated the user's connections |
+| `4009` | Your server terminated the user's connections, or the client was not [authorized in time](#authorized-connections) |
 | `4100` | The client did not keep up with its messages |
 | `4200` | Socket Chief is restarting, reconnect right away |
 | `4202` | The client did not answer a ping |
@@ -215,7 +232,4 @@ Do not reconnect with the same settings after a code from `4000` to `4099`. Afte
 
 ## Differences from Pusher
 
-These Pusher features do not work on Socket Chief:
-
-- **HTTP fallbacks.** Clients connect over WebSockets only. When a network blocks WebSockets, a client library cannot fall back to HTTP streaming or polling.
-- **Authorized connections.** Pusher has a setting that closes connections of clients that do not authenticate in time. Socket Chief leaves them connected, but they can only subscribe to public channels.
+Socket Chief has no HTTP fallback. Clients connect over WebSockets only, so when a network blocks WebSockets, a client library cannot switch to HTTP streaming or polling.
