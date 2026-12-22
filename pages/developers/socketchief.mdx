@@ -23,7 +23,7 @@ Copy the connection settings from your application page in Socket Chief, or [rea
 - Always connect over TLS, with `forceTLS` in clients and `https` in server libraries.
 - Set any cluster value, such as `eu`, if your library requires one. Socket Chief ignores it.
 
-For channel authorization, events, webhooks, and HTTP API requests, follow the <ExternalLink href="https://pusher.com/docs/channels/">Pusher Channels documentation</ExternalLink> and the docs for your library. The Socket Chief REST API below manages applications. It does not publish events.
+For channel authorization, events, webhooks, and HTTP API requests, follow the <ExternalLink href="https://pusher.com/docs/channels/">Pusher Channels documentation</ExternalLink> and the docs for your library. [Channel types and limits](/developers/socketchief/channels) lists what Socket Chief supports and where it differs from Pusher. The Socket Chief REST API below manages applications. It does not publish events.
 
 ## Make your first request
 
@@ -69,11 +69,12 @@ Content-Type: application/json
 {
   "name": "Shop production",
   "channel_types": ["private", "presence"],
-  "client_events": false
+  "client_events": false,
+  "subscription_counts": false
 }
 ```
 
-`channel_types` sets which channel types clients may subscribe to: `public`, `private`, `presence`, and the `cache` and `encrypted` variants. Leave out `channel_types` and `client_events` to allow private and presence channels without client events.
+`channel_types` sets which channel types clients may subscribe to: `public`, `private`, `presence`, and the `cache` and `encrypted` variants. `subscription_counts` tells subscribers [how many subscriptions their channel has](/developers/socketchief/channels#subscription-counts). Leave out these fields to allow private and presence channels without client events or subscription counts.
 
 The `201 Created` response contains the application and its `credentials`:
 
@@ -84,6 +85,7 @@ The `201 Created` response contains the application and its `credentials`:
     "name": "Shop production",
     "channel_types": ["private", "presence"],
     "client_events": false,
+    "subscription_counts": false,
     "credentials": {
       "app_id": "9d8f6a52-3c1e-4b7a-9f2d-5e6c7b8a9d0e",
       "key": "9d8f6a52-3c1e-4b7a-9f2d-5e6c7b8a9d0e",
@@ -122,7 +124,7 @@ Authorization: Bearer $TOKEN
 
 ## Add a webhook
 
-Webhooks tell your server when channels are occupied or vacated, when presence members join or leave, and when clients publish events. This workflow needs `socketchief:webhooks:write`.
+Webhooks tell your server when channels are occupied or vacated, when presence members join or leave, and when clients publish events. They can also report subscription counts and cache channels without an event to replay. This workflow needs `socketchief:webhooks:write`.
 
 ```http
 POST /api/v1/apps/$APP_ID/webhooks HTTP/1.1

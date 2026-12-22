@@ -853,6 +853,11 @@ const config: ZudokuConfig = {
                             label: 'Introduction',
                         },
                         {
+                            type: 'doc',
+                            file: '/developers/socketchief/channels',
+                            label: 'Channel types and limits',
+                        },
+                        {
                             type: 'category',
                             label: 'API',
                             collapsible: true,

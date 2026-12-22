@@ -1,0 +1,221 @@
+---
+title: Channel types and limits
+description: See which channel types Socket Chief supports, how large events can be, and where its limits differ from Pusher Channels.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>Channel types and limits | Socket Chief</title>
+</Head>
+
+Socket Chief works with Pusher client and server libraries and supports the same channel types as Pusher Channels. Most limits are the same too. Two are higher:
+
+- An event can carry 100 KB of data, where Pusher documents 10 KB.
+- A presence channel can have 500 members, where Pusher documents 100.
+
+Two Pusher features do not work on Socket Chief. Check the [differences from Pusher](#differences-from-pusher) before you move an existing app.
+
+## Channel types
+
+The start of a channel's name decides its type:
+
+| Channel | Name starts with | Who can subscribe | Types to turn on |
+|---|---|---|---|
+| Public | Anything not listed below | Anyone with the app key | `public` |
+| Private | `private-` | Clients your server authorizes | `private` |
+| Presence | `presence-` | Clients your server authorizes | `presence` |
+| Encrypted | `private-encrypted-` | Clients your server authorizes | `private` and `encrypted` |
+| Public cache | `cache-` | Anyone with the app key | `public` and `cache` |
+| Private cache | `private-cache-` | Clients your server authorizes | `private` and `cache` |
+| Presence cache | `presence-cache-` | Clients your server authorizes | `presence` and `cache` |
+| Encrypted cache | `private-encrypted-cache-` | Clients your server authorizes | `private`, `encrypted`, and `cache` |
+
+### Turn on a channel type
+
+New applications allow private and presence channels. Turn on other types on the application page in Socket Chief, or send `channel_types` when you [update the app](/api/socketchief/apps#update-an-app) through the REST API.
+
+A client that subscribes to a type you have not turned on receives `pusher:subscription_error` with the message `Channels of this type are not enabled for this app.`
+
+<Callout type="caution" title="Publishing to a disabled type does not fail">
+  Your server can still publish to a channel whose type is off. The request returns `200 OK`, but no client can subscribe to receive the event. If events seem to disappear, check the channel types first.
+</Callout>
+
+### Presence channels
+
+A presence channel tells every subscriber who else is subscribed. Your server supplies a `user_id` and an optional `user_info` object when it authorizes the client. If it leaves them out and the client is signed in, the client joins with the `id` and `user_info` it signed in with.
+
+Each client receives the full member list when it subscribes, including everyone's `user_info`. Keep `user_info` small, such as a name and an avatar URL.
+
+A presence channel can have [500 members](#presence-members). If you expect more, or only need to know how many clients are connected, use a public or private channel and request its `subscription_count` through the Pusher HTTP API.
+
+### Cache channels
+
+A cache channel remembers the last event your server published to it for 30 minutes. A client that subscribes in that time receives the event right away. Otherwise it receives `pusher:cache_miss`, so it can load the current state from your server.
+
+To publish the current state yourself, add the `cache_miss` event to a [webhook](/developers/socketchief#add-a-webhook). When many clients subscribe to the same empty channel, your server receives it at most once every 10 seconds.
+
+Every new event from your server replaces the remembered one and starts the 30 minutes again. Client events are delivered but not remembered.
+
+### Encrypted channels
+
+Your server library encrypts the event data and the client library decrypts it. Socket Chief never receives the key, so it cannot read the data. Channel names and event names are not encrypted.
+
+Encryption makes the data about a third larger. To stay within the 100 KB limit, keep the original data under 75 KB. Follow Pusher's <ExternalLink href="https://pusher.com/docs/channels/using_channels/encrypted-channels/">encrypted channels guide</ExternalLink> to set up the key and check that your library supports them.
+
+### Events to a user
+
+Your server can also send an event to one user instead of a channel, with `sendToUser` in Pusher server libraries. Every connection that is signed in as that user receives it. This works whatever channel types you turned on.
+
+The client must sign in first. Follow Pusher's guide to <ExternalLink href="https://pusher.com/docs/channels/server_api/authenticating-users/">authenticate users</ExternalLink>. If nobody is signed in as the user, the event is lost and the request still returns `200 OK`.
+
+### Online status of other users
+
+A signed-in client can follow whether other users are online, such as friends or colleagues. Your server adds their IDs as `watchlist` to the user data it signs, and Pusher client libraries report changes through `pusher.user.watchlist`. You do not have to turn this on in Socket Chief.
+
+```json
+{
+  "id": "alice",
+  "watchlist": ["bob", "carol"]
+}
+```
+
+After signing in, the client first receives the current status of everyone on the list. After that, it receives `online` when a user signs in on their first connection and `offline` when their last connection closes. Offline events arrive about three seconds late, so a user who reconnects within that time stays online.
+
+Follow Pusher's guide to <ExternalLink href="https://pusher.com/docs/channels/using_channels/watchlist-events/">watchlist events</ExternalLink> for the client code. To show who is in the same place, such as a chat room, use a [presence channel](#presence-channels) instead.
+
+### Subscription counts
+
+Socket Chief can tell subscribers how many subscriptions their channel has. Turn on **Subscription counts** on the application page, or send `subscription_counts` when you [update the app](/api/socketchief/apps#update-an-app). Clients then receive `pusher:subscription_count` when the number changes. This works on every channel type except presence channels, which already have a member list.
+
+Your server can receive the same numbers through a webhook with the `subscription_count` event. The webhook does not need the setting.
+
+Changes within a tenth of a second are combined. Above 100 subscriptions, the count is sent at most once every five seconds.
+
+<Callout type="info" title="Counts add to your usage">
+  Every count sent to a client is a delivered message, and so is every `online` and `offline` event after the first status.
+</Callout>
+
+### Channel names
+
+A channel name can have up to 164 characters, including its prefix. Use letters, numbers, and `_ - = @ , . ;` in names.
+
+## Limits
+
+KB means 1,024 bytes on this page.
+
+### Events from your server
+
+These limits apply when your server publishes through the Pusher HTTP API.
+
+| Limit | Socket Chief | Pusher Channels |
+|---|---|---|
+| Data per event | 100 KB | 10 KB |
+| Channels per event | 100 | 100 |
+| Events per batch | 10, each to one channel | 10, each to one channel |
+| Request size | 2 MB | Not documented |
+| Age of the request signature | 10 minutes | 10 minutes |
+
+Socket Chief has no rate limit on publishing. To send data that does not fit in one event, publish an ID and let clients fetch the rest from your server.
+
+### Events from clients
+
+Turn on **Client events** for the application before clients publish events to each other.
+
+| Limit | Value |
+|---|---|
+| Client events | 10 per second for each connection |
+| Message size | 256 KB, including the event and channel name |
+| Channels | Private and presence channels the client is subscribed to, including their cache variants |
+| Event name | Starts with `client-` |
+
+Clients cannot publish on public or encrypted channels.
+
+### Presence members
+
+| Limit | Socket Chief | Pusher Channels |
+|---|---|---|
+| Members per channel | 500 | 100 |
+| `user_id` | 128 bytes | 128 characters |
+| `user_info` | 1 KB, measured as JSON | 1 KB |
+
+A user counts once, however many connections they have. When the channel is full, members can still open more connections, such as a second browser tab.
+
+### Watchlists
+
+A client can follow 100 users, the same as on Pusher Channels. If the `watchlist` is longer, the client still signs in but only follows the first 100. It also receives a `pusher:error` with code `4302`.
+
+### Connections
+
+Socket Chief sets no fixed maximum on connections per application, channels per application, or channels per connection.
+
+Pusher client libraries keep the connection alive for you. If you write your own client, use protocol version 6 or 7 and answer `pusher:ping` with `pusher:pong`. Socket Chief sends the ping after 120 seconds without a message from the client and closes the connection when nothing comes back within 15 seconds.
+
+A client must also keep up with the events it receives. Socket Chief disconnects a client that has 512 messages waiting. The client library reconnects, but events sent in the meantime are lost.
+
+### Webhooks
+
+Your endpoint has 10 seconds to return a `2xx` status. Socket Chief tries each delivery up to three times, waiting 10 seconds before the second attempt and 60 seconds before the third.
+
+One delivery can contain several events, so loop over the `events` array. `channel_vacated` and `member_removed` arrive about three seconds late, because a client that reconnects within that time cancels them.
+
+### Applications
+
+Your plan sets how many applications your team can have. [Get the team](/api/socketchief/team#get-the-team) to read the limit and how many you use.
+
+## Send events larger than 10 KB
+
+Some Pusher server libraries check the size themselves and refuse to send a large event, whatever Socket Chief accepts:
+
+| Library | What to do |
+|---|---|
+| Go | Set `OverrideMaxMessagePayloadKB` to `100` on the client. The default is 10 KB. |
+| .NET | Leave `BatchEventDataSizeLimit` unset, or set it to `102400`. |
+| Python | Keep events under about 30 KB, or 10 KB in a batch. The library has no setting to raise this. |
+
+The PHP, Node.js, Ruby, and Java libraries have no size check. Laravel broadcasting uses the PHP library. When an event is over 100 KB, the Ruby library reports `Payload Too Large > 10KB`, although the limit that applied was 100 KB.
+
+## When you exceed a limit
+
+### Rejected publish requests
+
+The Pusher HTTP API returns an `error` message with one of these statuses. Sending the same request again does not help.
+
+| Status | Cause |
+|---|---|
+| `400` | Too many channels or events, or an invalid channel name |
+| `401` | The signature is wrong or more than 10 minutes old. Check your server's clock. |
+| `403` | You requested information about a channel whose type is off |
+| `413` | The event data is over 100 KB or the request is over 2 MB |
+
+If one event in a batch is invalid, Socket Chief publishes none of them.
+
+### Rejected subscriptions
+
+The client receives `pusher:subscription_error` and the connection stays open. This happens when a presence channel already has 500 members, or when `user_info` is over 1 KB. The `message` in the error says which. Pusher client libraries do not try again by themselves, so subscribe again later if a full channel may have room.
+
+### Rejected client events
+
+Socket Chief drops the event and sends the client a `pusher:error`. The connection stays open. The code is `4301` when the client sent more than 10 events in a second. Other errors have no code, only a message.
+
+### Closed connections
+
+| Code | Cause |
+|---|---|
+| `1003` | The client sent a binary message |
+| `1009` | The client sent a message over 256 KB |
+| `4001` | The application was deleted |
+| `4007`, `4008` | The protocol version is not supported or missing |
+| `4009` | Your server terminated the user's connections |
+| `4100` | The client did not keep up with its messages |
+| `4200` | Socket Chief is restarting, reconnect right away |
+| `4202` | The client did not answer a ping |
+
+Do not reconnect with the same settings after a code from `4000` to `4099`. After `4100` to `4199`, wait at least a second. After `4200` to `4299`, reconnect right away. Pusher client libraries follow these rules for you.
+
+## Differences from Pusher
+
+These Pusher features do not work on Socket Chief:
+
+- **HTTP fallbacks.** Clients connect over WebSockets only. When a network blocks WebSockets, a client library cannot fall back to HTTP streaming or polling.
+- **Authorized connections.** Pusher has a setting that closes connections of clients that do not authenticate in time. Socket Chief leaves them connected, but they can only subscribe to public channels.
