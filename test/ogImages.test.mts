@@ -37,6 +37,9 @@ test('selects product branding and API labels from the route', () => {
   assert.equal(findOgImageBrand('/developers/serverchief').styleId, 'serverchief');
   assert.equal(findOgImageBrand('/serverchief/introduction').styleId, 'serverchief');
   assert.equal(findOgImageBrand('/api/serverchief/example').styleId, 'serverchief');
+  assert.equal(findOgImageBrand('/developers/mapchief/basemap').productName, 'Map Chief / Rijwind');
+  assert.equal(findOgImageBrand('/mapchief/introduction').productName, 'Map Chief / Rijwind');
+  assert.equal(findOgImageBrand('/api/mapchief/tiles').label, 'API reference');
   assert.equal(findOgImageBrand('/developers/billdo').styleId, 'billdo');
   assert.equal(findOgImageBrand('/billdo/ai').styleId, 'billdo');
   assert.equal(findOgImageBrand('/api/billdo/example').styleId, 'billdo');

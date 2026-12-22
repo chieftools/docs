@@ -1,0 +1,84 @@
+---
+title: Error responses
+description: Read Rijwind API errors, find out what caused them, and decide when to retry.
+---
+
+import {Head} from "zudoku/components";
+
+<Head>
+  <title>Error responses | Map Chief / Rijwind</title>
+</Head>
+
+When a request fails, the API returns an HTTP error status and a JSON body:
+
+```json
+{
+  "error": "machine_readable_code",
+  "message": "Human-readable explanation."
+}
+```
+
+Use the `error` code in your own code, because it does not change. Show `message` to a developer, but don't build logic on it, because we may reword it. Treat every `4xx` and `5xx` status as a failure, even when you don't recognize the code.
+
+## Codes you'll see
+
+### 400 Bad Request
+
+The request is invalid. The code is always `bad_request`, and `message` tells you what to fix. For example:
+
+- `bad request: costing 'truck' is not supported; allowed: auto, bicycle, pedestrian` means `costing` has an unsupported value.
+- `bad request: matrix request too large: 60 × 60 = 3600 pairs exceeds the 2500 cap` means you need to split the matrix into smaller requests.
+- `bad request: isochrone request too large: 2 × 3 = 6 pairs exceeds the 4 cap` means you need a separate request per location or contour.
+- `bad request: invalid JSON` means the API can't parse the body, or a required field is missing.
+
+Invalid requests don't cost units.
+
+### 401 Unauthorized
+
+The API key is missing or unknown.
+
+| `error` | Cause |
+| --- | --- |
+| `missing_key` | The request has no `Authorization` header and no `?key=` parameter. |
+| `invalid_key` | The key does not exist. Check that you copied all of it. |
+
+These requests don't cost units.
+
+### 403 Forbidden
+
+The key exists, but it can't make this request.
+
+| `error` | Cause |
+| --- | --- |
+| `origin_not_allowed` | The website that sent the request is not in the project's allowed origins. |
+| `origin_required` | The project has allowed origins, but the request has no `Origin` or `Referer` header. |
+| `key_revoked` | Someone revoked the key in the dashboard. |
+| `scope_denied` | The key does not have the scope for this endpoint. |
+
+These requests don't cost units.
+
+If a script on your server gets `origin_required` or `origin_not_allowed`, use a key from a project without allowed origins. Read more about [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys) and [scopes](/developers/mapchief/authentication#scoped-keys).
+
+### 429 Too Many Requests
+
+The code is `quota_exhausted`. You used all your units, or reached your spending cap on a plan with a soft cap. Your <ExternalLink href="https://rijwind.com/dashboard">dashboard</ExternalLink> shows when your [usage resets](/developers/mapchief/quotas#when-usage-resets).
+
+### 500 Internal Server Error
+
+Something went wrong on our side. The code is `internal` or `quota_missing`. <ExternalLink href="https://chief.app/contact">Contact us</ExternalLink> if it keeps happening.
+
+### 502 Bad Gateway
+
+The code is `upstream_unavailable`. The service behind the endpoint did not answer in time or is restarting. Try again after a short wait.
+
+### 503 Service Unavailable
+
+The API may be unavailable for a moment during maintenance. Try again after a short wait.
+
+## Retrying safely
+
+You can safely repeat any request. Every endpoint only reads data, so a repeated request changes nothing, but it can cost units again.
+
+- **`502` and `503`.** Retry with a longer wait after each attempt.
+- **`429`.** Wait until your usage resets. Retrying sooner returns the same error.
+- **Other `4xx` errors.** Fix the request first. Retrying it unchanged fails again.

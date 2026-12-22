@@ -122,6 +122,21 @@ const config: ZudokuConfig = {
         },
         {
             type: 'file',
+            path: '/api/mapchief',
+            input: './apis/mapchief.json',
+            options: {
+                schemaDownload: {
+                    enabled: true,
+                },
+                disableSecurity: false,
+                examplesLanguage: 'shell',
+                supportedLanguages: [
+                    {label: 'cURL', value: 'shell'},
+                ],
+            },
+        },
+        {
+            type: 'file',
             path: '/api/billdo',
             input: './apis/billdo.json',
             options: {
@@ -141,8 +156,8 @@ const config: ZudokuConfig = {
             llmsTxt: true,
             llmsTxtFull: true,
             includeProtected: false,
-            description: 'Product guides, developer guides, and API references for Chief Tools: Account Chief, Domain Chief, Cert Chief, Tny, Deploy Chief, Backup Chief, FlowGuard, Socket Chief, Server Chief, and Bill.DO.',
-            instructions: 'Use the product guides to answer questions about using a Chief Tools web app. Use the pages under /developers for authentication, scopes, and integration guides, and the API references for exact endpoints and fields. Every API uses tokens and scopes issued by Account Chief.',
+            description: 'Product guides, developer guides, and API references for Chief Tools: Account Chief, Domain Chief, Cert Chief, Tny, Deploy Chief, Backup Chief, FlowGuard, Socket Chief, Server Chief, Map Chief (currently named Rijwind), and Bill.DO.',
+            instructions: 'Use the product guides to answer questions about using a Chief Tools web app. Use the pages under /developers for authentication, scopes, and integration guides, and the API references for exact endpoints and fields. Every API uses tokens and scopes issued by Account Chief, except Map Chief (Rijwind), which has its own accounts and API keys.',
         },
         files: 'pages/**/*.{md,mdx}',
         defaultOptions: {
@@ -165,6 +180,13 @@ const config: ZudokuConfig = {
                     id: 'openid',
                     label: 'Chief Tools account',
                     authorizeRequest: async (request) => {
+                        // Rijwind has its own API keys, never send it a Chief Tools access token
+                        if (new URL(request.url).hostname.endsWith('.rijwind.com')) {
+                            throw new Error(
+                                'This API does not accept a Chief Tools account. Select API key authentication and enter your Rijwind API key.',
+                            );
+                        }
+
                         if (!context.getAuthState().isAuthenticated) {
                             throw new Error(
                                 'Sign in to Chief Tools from the documentation header before sending an authenticated request.',
@@ -265,6 +287,7 @@ const config: ZudokuConfig = {
         {from: '/flowguard/api/scopes', to: '/developers/flowguard/scopes'},
         {from: '/socketchief', to: '/socketchief/introduction'},
         {from: '/serverchief', to: '/serverchief/introduction'},
+        {from: '/mapchief', to: '/mapchief/introduction'},
         {from: '/billdo', to: '/billdo/introduction'},
         {from: '/toolchief', to: '/introduction'},
     ],
@@ -491,6 +514,21 @@ const config: ZudokuConfig = {
                             type: 'link',
                             label: 'Developers',
                             to: '/developers/serverchief',
+                            stack: true,
+                        },
+                    ],
+                },
+                {
+                    type: 'category',
+                    label: 'Map Chief / Rijwind',
+                    icon: 'book',
+                    items: [
+                        '/mapchief/introduction',
+                        '/mapchief/ai',
+                        {
+                            type: 'link',
+                            label: 'Developers',
+                            to: '/developers/mapchief',
                             stack: true,
                         },
                     ],
@@ -914,6 +952,78 @@ const config: ZudokuConfig = {
                 },
                 {
                     type: 'category',
+                    label: 'Map Chief / Rijwind',
+                    icon: 'code',
+                    items: [
+                        {
+                            type: 'doc',
+                            file: '/developers/mapchief',
+                            label: 'Introduction',
+                        },
+                        {
+                            type: 'category',
+                            label: 'Maps and styles',
+                            collapsible: true,
+                            items: [
+                                {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/styles',
+                                    label: 'Styles and tilesets',
+                                },
+                                {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/basemap',
+                                    label: 'Vector basemap',
+                                },
+                                {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/3d-maps',
+                                    label: '3D maps (preview)',
+                                },
+                                {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/static-maps',
+                                    label: 'Static maps',
+                                },
+                            ],
+                        },
+                        {
+                            type: 'category',
+                            label: 'API',
+                            collapsible: true,
+                            items: [
+                                {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/authentication',
+                                    label: 'Authentication',
+                                },
+                                {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/quotas',
+                                    label: 'Quotas and rate limits',
+                                },
+                                {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/errors',
+                                    label: 'Error responses',
+                                },
+                                {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/elevation',
+                                    label: 'Elevation',
+                                },
+                                {
+                                    type: 'link',
+                                    label: 'REST API reference',
+                                    to: '/api/mapchief',
+                                    stack: true,
+                                },
+                            ],
+                        },
+                    ],
+                },
+                {
+                    type: 'category',
                     label: 'Bill.DO',
                     icon: 'code',
                     items: [
@@ -965,7 +1075,7 @@ const config: ZudokuConfig = {
         clientId: process.env.ZUDOKU_PUBLIC_AUTH_CLIENT_ID as string,
     },
     syntaxHighlighting: {
-        languages: [...defaultLanguages, 'hcl', 'http', 'ini', 'nginx', 'regex'],
+        languages: [...defaultLanguages, 'hcl', 'http', 'ini', 'nginx', 'regex', 'toml'],
     },
     canonicalUrlOrigin: 'https://docs.chief.tools',
 };

@@ -1,0 +1,51 @@
+---
+title: Introduction
+description: A quick introduction to Rijwind, the European maps API with a vector basemap, geocoding, and routing under one key.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>Introduction | Map Chief / Rijwind</title>
+</Head>
+
+<Callout type="info" title="Rijwind is becoming Map Chief">
+  Rijwind is part of Chief Tools and will be renamed to Map Chief. For now, your account, API keys, the `@rijwind/sdk` package, and the API addresses stay the same. We will tell you well in advance when you need to change something.
+</Callout>
+
+Rijwind is a European, privacy-friendly maps API. One API key gives you:
+
+- **Maps.** A vector basemap for MapLibre GL JS, and a [3D map](/developers/mapchief/3d-maps) with terrain, buildings, trees, and shadows that uses the same styles and the same MapLibre API. You can also request a map as an [image](/developers/mapchief/static-maps).
+- **Geocoding.** Find the coordinates of an address or place, or the address at a set of coordinates, anywhere in the world.
+- **Routing.** Directions, travel-time matrices, reachable areas, GPS map matching, and optimized stop order for car, bike, and foot.
+- **Elevation.** Look up the [height of the ground](/developers/mapchief/elevation) at a point or along a route.
+
+## What's in v1
+
+Rijwind counts usage in units. Most requests cost one unit, and every endpoint uses the same monthly quota.
+
+| Endpoint | Cost per call |
+| --- | --- |
+| `GET /tiles/v1/token` | 1 unit per map session |
+| `GET /search/geocode/v1/forward` | 1 unit |
+| `GET /search/geocode/v1/autocomplete` | 0.1 unit |
+| `GET /search/geocode/v1/reverse` | 1 unit |
+| `POST /directions/v1` | 1 unit |
+| `POST /directions-matrix/v1` | sources × targets, up to 2500 units |
+| `POST /isochrone/v1` | 5 × locations × contours, up to 20 units |
+| `POST /map-matching/v1` | 1 unit |
+| `POST /optimized-route/v1` | 1 unit per location, up to 20 units |
+| `POST /elevation/v1` | 1 unit |
+| `GET /styles/v1/{style}/static/…` | 1 unit, or 2 units for `@2x` |
+
+The [API reference](/api/mapchief) lists every parameter and response.
+
+## Where to next
+
+- [Make your first request](/developers/mapchief) with a new account and API key.
+- [Authenticate your requests](/developers/mapchief/authentication) and limit what a key can do.
+- [Understand quotas](/developers/mapchief/quotas) and what happens when you reach your limit.
+- [Handle errors](/developers/mapchief/errors) and know when to retry.
+- [Connect an AI agent](/mapchief/ai) such as Claude, ChatGPT, or Cursor.
+
+Looking for something that is not covered here? <ExternalLink href="https://chief.app/contact">Contact us</ExternalLink> and we will help.

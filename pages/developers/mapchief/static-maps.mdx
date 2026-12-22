@@ -1,0 +1,163 @@
+---
+title: Static maps
+description: Request a map as an image from a URL, with your own markers, paths, and circles.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>Static maps | Map Chief / Rijwind</title>
+</Head>
+
+Request a map as a PNG, WebP, or JPEG image with one URL. Use it where an interactive map doesn't fit, such as an email, a PDF, or a social media preview.
+
+```html
+<img
+  src="https://api.rijwind.com/styles/v1/light/static/4.9041,52.3676,12/800x500.png?key=YOUR_KEY"
+  width="800"
+  height="500"
+  alt="Amsterdam"
+/>
+```
+
+An image costs one unit, or two units for a High-DPI (`@2x`) image.
+
+## URL anatomy
+
+```text
+https://api.rijwind.com/styles/v1/{style}/static/{position}/{size}?key=YOUR_KEY
+```
+
+| Part | Values |
+| --- | --- |
+| `{style}` | `light`, `dark`, `grayscale`, `white`, or `black`. |
+| `{position}` | A center and zoom, a bounding box, or `auto`. See [Choosing the view](#choosing-the-view). |
+| `{size}` | `{width}x{height}` in pixels, at most 1280 per side. Add `@2x` for High-DPI, and `.png`, `.webp`, or `.jpg` for the format. The default is PNG. |
+
+Send your API key as the `key` query parameter, because an `<img>` tag can't send an `Authorization` header.
+
+### Choosing the view
+
+Choose one of three positions:
+
+- **Center and zoom.** Use `{lon},{lat},{zoom}`, such as `4.9041,52.3676,12`. To rotate and tilt the map, add a bearing in degrees and a pitch from 0 to 60, such as `4.9041,52.3676,12,30,45`.
+- **Bounding box.** Use `[{minLon},{minLat},{maxLon},{maxLat}]` and the API fits the map to the box:
+
+  ```text
+  /styles/v1/light/static/[4.85,52.34,4.95,52.40]/800x500.png?key=YOUR_KEY
+  ```
+
+- **Auto.** Use `auto` and the API fits the map around your overlays:
+
+  ```text
+  /styles/v1/light/static/auto/800x500.png?marker=4.9,52.37&marker=4.95,52.40&key=YOUR_KEY
+  ```
+
+## Overlays
+
+Add markers, paths, and a circle with query parameters.
+
+### Markers
+
+```text
+marker={lon},{lat}|{color}|{size}|{label}
+```
+
+Only the coordinates are required. `color` is a hex color without the `#`, and `size` is `s`, `m`, or `l`. Repeat `marker` to add more:
+
+```text
+?marker=4.9041,52.3676|ff0000|l|A&marker=4.95,52.40|0066ff|s
+```
+
+### Paths
+
+```text
+path=stroke:{color}|width:{n}|opacity:{n}|fill:{color}|fillOpacity:{n}|{geometry}
+```
+
+Only the geometry is required. It is a list of `lon,lat` points separated by `;`, or an encoded polyline with precision 5 that starts with `enc:`. The other fields can be in any order. With a `fill`, the path becomes a filled shape.
+
+```text
+?path=stroke:0066ff|width:4|4.9041,52.3676;4.95,52.40;4.93,52.42
+```
+
+### Circle
+
+```text
+circle=radius:{meters}|stroke:{color}|strokeWidth:{n}|fill:{color}|fillOpacity:{n}
+```
+
+Only `radius` is required, in meters. The circle is drawn around the center of the map, so use it with a center and zoom.
+
+```text
+?circle=radius:1000|stroke:0066ff|strokeWidth:2|fill:0066ff|fillOpacity:0.15
+```
+
+## Padding & attribution
+
+With a bounding box or `auto`, use `padding` to keep your overlays away from the edges. Pass one value in pixels for all sides, or up to four values in CSS order:
+
+```text
+?padding=40            # all sides
+?padding=40,20,40,20   # top, right, bottom, left
+```
+
+The OpenStreetMap credit is in the bottom right corner. Move it with `attribution=bottomleft`, `topleft`, or `topright`.
+
+<Callout type="caution" title="Keep the OpenStreetMap credit">
+  With `attribution=false` you remove the credit from the image. The data license then requires you to credit OpenStreetMap somewhere else in your product.
+</Callout>
+
+## Language
+
+Labels show local names by default, such as `Den Haag`, `Bruxelles`, and `Köln`. Set `lang` to use another language. Places without a name in that language keep their local name.
+
+```text
+?lang=en   # English where available
+?lang=de   # German
+```
+
+Supported codes are `ar, bg, cs, da, de, el, en, es, et, fa, fi, fr, ga, he, hi, hr, hu, id, it, ja, ko, lt, lv, mr, mt, ne, nl, no, pl, pt, ro, ru, sk, sl, sv, tr, uk, ur, vi, zh-Hans, zh-Hant`.
+
+## Hiding labels
+
+Hide place names, road labels, road shields, and point of interest icons to get a clean background for your own overlays. Your markers keep their labels.
+
+```text
+?labels=false
+```
+
+## With the SDK
+
+Let <ExternalLink href="https://www.npmjs.com/package/@rijwind/sdk">`@rijwind/sdk`</ExternalLink> build the URL. This works in Node.js and in the browser:
+
+```ts
+import { staticMapUrl, config } from '@rijwind/sdk';
+config.apiKey = 'rw_live_…';
+
+const url = staticMapUrl({
+  center: [4.9041, 52.3676],
+  zoom: 12,
+  size: [800, 500],
+  style: 'light',
+  markers: [{ lon: 4.9041, lat: 52.3676, color: '#ff0000', size: 'l', label: 'A' }],
+  circle: { radiusMeters: 1000, fillColor: '#0066ff', fillOpacity: 0.15 },
+});
+// <img src={url} width={800} height={500} alt="map" />
+```
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Image size | 1280 pixels per side, or 2560 with `@2x` |
+| Markers | 50 per image |
+| Path points | 500 per image, for all paths together |
+| Pitch | 0 to 60 degrees |
+| Circle radius | 5,000,000 meters |
+
+If your overlays don't fit in a URL, send the same parameters as JSON with `POST /styles/v1/{style}/static`. The response is the image, so you can't use this directly in an `<img>` tag.
+
+<Callout type="caution" title="Your key is visible in the URL">
+  Anyone who sees the image can copy its URL and your key. For public images, use a separate key with only the `static` [scope](/developers/mapchief/authentication#scoped-keys). Images in emails and PDFs send no origin, so they need a project without allowed origins.
+</Callout>

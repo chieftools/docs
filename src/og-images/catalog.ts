@@ -81,6 +81,15 @@ export const ogImageBrands: OgImageBrand[] = [
     fallbackDescription: 'Search server inventory and read vulnerabilities, metrics, and alerts.',
   },
   {
+    prefix: '/developers/mapchief',
+    // No Map Chief image style exists yet, use the general one
+    styleId: 'docs',
+    productName: 'Map Chief / Rijwind',
+    label: 'Documentation',
+    fallbackTitle: 'Rijwind developer documentation',
+    fallbackDescription: 'Add maps, geocoding, and routing to your application.',
+  },
+  {
     prefix: '/developers/billdo',
     styleId: 'billdo',
     productName: 'Bill.DO',
@@ -169,6 +178,15 @@ export const ogImageBrands: OgImageBrand[] = [
     fallbackDescription: 'Search server inventory and read vulnerabilities, metrics, and alerts.',
   },
   {
+    prefix: '/api/mapchief',
+    // No Map Chief image style exists yet, use the general one
+    styleId: 'docs',
+    productName: 'Map Chief / Rijwind',
+    label: 'API reference',
+    fallbackTitle: 'Rijwind API reference',
+    fallbackDescription: 'Add maps, geocoding, and routing to your application.',
+  },
+  {
     prefix: '/api/billdo',
     styleId: 'billdo',
     productName: 'Bill.DO',
@@ -231,6 +249,15 @@ export const ogImageBrands: OgImageBrand[] = [
     label: 'Documentation',
     fallbackTitle: 'Server Chief documentation',
     fallbackDescription: 'Know what runs on every server, from packages and vulnerabilities to metrics and alerts.',
+  },
+  {
+    prefix: '/mapchief',
+    // No Map Chief image style exists yet, use the general one
+    styleId: 'docs',
+    productName: 'Map Chief / Rijwind',
+    label: 'Documentation',
+    fallbackTitle: 'Rijwind documentation',
+    fallbackDescription: 'Add maps, geocoding, and routing to your application.',
   },
   {
     prefix: '/billdo',

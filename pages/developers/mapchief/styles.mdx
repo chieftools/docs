@@ -1,0 +1,100 @@
+---
+title: Styles and tilesets
+description: Choose a Rijwind map style, from Streets and Outdoor to Satellite, and see which map data it uses.
+---
+
+import {Head} from "zudoku/components";
+
+<Head>
+  <title>Styles and tilesets | Map Chief / Rijwind</title>
+</Head>
+
+A tileset is map data, such as roads or satellite imagery. A style decides how that data looks. You choose a style, and it loads the tilesets it needs.
+
+Every style costs the same: one unit per map session, whichever tilesets it uses. See [Quotas and rate limits](/developers/mapchief/quotas).
+
+## Tilesets
+
+| Tileset | Contents |
+| --- | --- |
+| Vector basemap | Roads, water, land use, buildings, places, and points of interest for the whole world. See [Vector basemap](/developers/mapchief/basemap). |
+| Terrain | Worldwide elevation data for shaded relief, 3D terrain, and contour lines. The [Elevation API](/developers/mapchief/elevation) returns the heights themselves. |
+| Satellite imagery | Worldwide satellite imagery, with high-resolution aerial photos of the Netherlands. The Satellite and Hybrid styles use it. |
+
+## Styles
+
+### Streets
+
+Streets is the general-purpose map. It comes in five color variants:
+
+| Style | URL |
+| --- | --- |
+| `light` (default) | `https://rijwind.com/styles/light.json` |
+| `dark` | `https://rijwind.com/styles/dark.json` |
+| `grayscale` | `https://rijwind.com/styles/grayscale.json` |
+| `white` | `https://rijwind.com/styles/white.json` |
+| `black` | `https://rijwind.com/styles/black.json` |
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import { MapStyle } from "@rijwind/sdk";
+import "@rijwind/sdk/style.css";
+
+const { map } = await createMap({ container: "map", style: MapStyle.STREETS });
+// STREETS · LIGHT · DARK · GRAYSCALE · WHITE · BLACK
+map.setStyle(MapStyle.DARK); // switch later, same map session
+```
+
+### Outdoor
+
+Outdoor adds shaded relief and contour lines to Streets. Use it for cycling, hiking, and other outdoor maps.
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import { MapStyle } from "@rijwind/sdk";
+import "@rijwind/sdk/style.css";
+
+const { map } = await createMap({
+  container: "map",
+  style: MapStyle.OUTDOOR,
+  center: [6.87, 45.92], // somewhere with relief
+  zoom: 12,
+});
+```
+
+The browser draws the contour lines from the terrain data, so they stay sharp at every zoom level. The style URL is `https://rijwind.com/styles/outdoor.json`. If you don't use the SDK, [set up the contour lines yourself](/developers/mapchief/basemap#outdoor--contour-lines).
+
+### Satellite & Hybrid
+
+Satellite shows only imagery. Hybrid adds roads, borders, and labels. In the Netherlands, both switch to high-resolution aerial photos when you zoom in to street level.
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import { MapStyle } from "@rijwind/sdk";
+import "@rijwind/sdk/style.css";
+
+const { map } = await createMap({
+  container: "map",
+  style: MapStyle.HYBRID, // or MapStyle.SATELLITE
+  center: [4.9041, 52.3676],
+  zoom: 14,
+});
+```
+
+The style URLs are `https://rijwind.com/styles/satellite.json` and `https://rijwind.com/styles/hybrid.json`. If you don't use the SDK, follow the [satellite imagery setup](/developers/mapchief/basemap#satellite-imagery). The imagery licenses require you to keep the data credit visible on the map.
+
+## In 3D
+
+`createMap()` draws every style above as a 3D map with terrain, buildings, trees, and shadows. Tilt the map to see it. Browsers without WebGPU show the standard map. The style names and costs are the same.
+
+```ts
+const { map } = await createMap({ container: "map", style: MapStyle.OUTDOOR, pitch: 60 });
+```
+
+See [3D maps](/developers/mapchief/3d-maps) for supported browsers and features.
+
+## Custom styling
+
+Every style is a <ExternalLink href="https://maplibre.org/">MapLibre</ExternalLink> style in JSON. Download one, change its colors, line widths, or labels, and pass the result to the map. See [Custom styling](/developers/mapchief/basemap#custom-styling).
+
+The 3D map only draws the styles above. With your own style, you get the standard map.

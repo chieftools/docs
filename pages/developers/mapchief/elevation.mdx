@@ -1,0 +1,83 @@
+---
+title: Elevation
+description: Look up the height of the ground at a point, or build an elevation profile along a route.
+---
+
+import {Head} from "zudoku/components";
+
+<Head>
+  <title>Elevation API | Map Chief / Rijwind</title>
+</Head>
+
+Use `POST /elevation/v1` to get the height of the ground in meters above sea level. Send separate points, or send a route to get an elevation profile for climb totals and gradient charts.
+
+Each request costs one unit. To show relief on a map instead, see [Terrain and hillshade](/developers/mapchief/basemap#terrain-and-hillshade).
+
+## Points
+
+Send up to 512 points. The response has one elevation per point, in the same order.
+
+```http
+POST /elevation/v1 HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+Content-Type: application/json
+
+{
+  "points": [
+    { "lat": 50.7536, "lon": 6.0208 },
+    { "lat": 52.3730, "lon": 4.8910 }
+  ]
+}
+```
+
+```json
+{
+  "elevations": [
+    { "lat": 50.7536, "lon": 6.0208, "elevation": 322.4 },
+    { "lat": 52.373, "lon": 4.891, "elevation": 2 }
+  ]
+}
+```
+
+`elevation` is `null` where there is no data, for example in the open ocean.
+
+<span id="a-route--encodedpolyline" />
+
+## A route
+
+Send a route or GPS track as one encoded polyline with precision 6. The routing endpoints return this format as `shape`. The API picks evenly spaced points along the line and returns their elevations.
+
+```http
+POST /elevation/v1 HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+Content-Type: application/json
+
+{
+  "encodedPolyline": "_p~iF~ps|U_ulLnnqC",
+  "samples": 256
+}
+```
+
+Set `samples` to the number of points you want, up to 1000. The default is 256. Send either `points` or `encodedPolyline`, not both.
+
+The total climb along a route is more reliable than the exact height at any single point.
+
+## With the SDK
+
+```ts
+import { createClient } from "@rijwind/sdk/client";
+
+const client = createClient({ apiKey: "rw_live_…" });
+
+// Points
+const { data } = await client.elevation({
+  points: [{ lat: 50.7536, lon: 6.0208 }],
+});
+
+// Or a route profile straight from a directions result
+const route = await client.route({ locations: [a, b], costing: "bicycle" });
+const shape = route.data!.trip.legs[0].shape;
+const profile = await client.elevation({ encodedPolyline: shape, samples: 200 });
+```

@@ -1,0 +1,68 @@
+---
+title: Quotas and rate limits
+description: See what each Rijwind endpoint costs, when your monthly quota resets, and what happens when you reach your limit.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>Quotas and rate limits | Map Chief / Rijwind</title>
+</Head>
+
+Every plan includes a number of units per month. Most requests cost one unit, and all endpoints and API keys share the same monthly quota.
+
+## Cost per endpoint
+
+| Endpoint | Cost | Notes |
+| --- | --- | --- |
+| `GET /tiles/v1/token` | 1 unit | Per map session, not per tile. Includes every [style](/developers/mapchief/styles), terrain, contour lines, satellite imagery, and [3D buildings](/developers/mapchief/basemap#3d-buildings). |
+| `GET /search/geocode/v1/forward` | 1 unit | Finds the coordinates of an address or place. |
+| `GET /search/geocode/v1/autocomplete` | 0.1 unit | Cheap enough to call on every keystroke. |
+| `GET /search/geocode/v1/reverse` | 1 unit | Finds the nearest place to a set of coordinates. |
+| `POST /directions/v1` | 1 unit | For two or more waypoints. |
+| `POST /directions-matrix/v1` | sources × targets | At most 2500 units. |
+| `POST /isochrone/v1` | 5 × locations × contours | At most 20 units. |
+| `POST /map-matching/v1` | 1 unit | Matches a GPS trace to roads. |
+| `POST /optimized-route/v1` | 1 unit per location | At most 20 units. |
+| `POST /elevation/v1` | 1 unit | [Elevation](/developers/mapchief/elevation) for points or along a route. |
+| `GET /styles/v1/{style}/static/…` | 1 unit | A [static map image](/developers/mapchief/static-maps). A High-DPI image (`@2x`) costs 2 units. |
+
+The dashboard rounds your usage to whole units.
+
+## When usage resets
+
+Your usage resets once a month, on the date your own period started. Your <ExternalLink href="https://rijwind.com/dashboard">dashboard</ExternalLink> shows the next reset.
+
+- **Free plan.** The period starts when you verify your email address. If you verified on 18 May, your usage resets on 18 June, 18 July, and so on.
+- **Paid plan.** The period follows your billing date.
+
+## Hard cap vs soft cap
+
+<Callout type="info" title="Paid plans are coming soon">
+  Until then, every account uses the free plan, which has a hard cap.
+</Callout>
+
+Your plan decides what happens when you use all your units:
+
+- **Hard cap.** Requests that cost units return `429` with the error `quota_exhausted` until your usage resets. You never pay for extra usage.
+- **Soft cap.** Requests keep working, and you pay for the extra usage per 1,000 units at the end of the period. You set a spending cap, which starts at the price of your plan. When you reach it, requests return `429` until your usage resets.
+
+Compare the plans on the <ExternalLink href="https://rijwind.com/pricing">pricing page</ExternalLink>.
+
+## Request-shape caps (hard, plan-independent)
+
+Some endpoints limit the size of a single request. These limits are the same on every plan. A request over the limit returns `400` with the error `bad_request` and costs nothing.
+
+| Endpoint | Limit |
+| --- | --- |
+| `/directions-matrix/v1` | Sources × targets is at most 2500 |
+| `/isochrone/v1` | Locations × contours is at most 4 |
+| `/map-matching/v1` | At most 100 points in `shape`. Use `encodedPolyline` for a longer trace. |
+| `/optimized-route/v1` | From 2 to 20 locations |
+| `/elevation/v1` | At most 512 points. Use `encodedPolyline` for a longer route. |
+
+Split a larger job into several requests.
+
+## Per-IP and burst limits
+
+The API has no limit per second. Your monthly quota is the only limit on how fast you can send requests. The [MCP server](/mapchief/ai#quotas-and-scopes) has its own limit per minute.

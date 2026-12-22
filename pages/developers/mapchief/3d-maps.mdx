@@ -1,0 +1,337 @@
+---
+title: 3D maps (preview)
+description: Show a 3D map with terrain, buildings, trees, and shadows, and keep using your MapLibre code.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>3D maps | Map Chief / Rijwind</title>
+</Head>
+
+Use `createMap()` from `@rijwind/sdk/gl` to show a map with 3D terrain, buildings, trees, and shadows. It uses the same styles, API key, and billing as the standard map.
+
+The 3D map needs a browser with WebGPU. In other browsers, or when you use an option that the 3D map doesn't support, `createMap()` gives you the standard map with the same options. Code that uses the shared MapLibre API works on both.
+
+<Callout type="info" title="Preview">
+  You can build on the API below, but the 3D map doesn't support every MapLibre feature yet. Check [what is not available yet](#not-available-yet).
+</Callout>
+
+## Quickstart
+
+```sh
+npm install @rijwind/sdk
+```
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import { MapStyle, config } from "@rijwind/sdk";
+import "@rijwind/sdk/style.css"; // used when the standard map is picked
+
+config.apiKey = "rw_live_•••YOUR_KEY•••";
+
+const { renderer, map } = await createMap({
+  container: "map",
+  style: MapStyle.STREETS,
+  center: [4.8926, 52.3731], // Amsterdam
+  zoom: 16,
+  pitch: 60,
+});
+
+console.log(renderer); // "rijwind-gl" (3D map) or "maplibre" (standard map)
+```
+
+`createMap()` resolves when the map exists, before it draws the first view. Listen for the `load` event if you need to wait for that.
+
+To switch from the standard map, replace the constructor and keep your options:
+
+```ts
+// before
+const map = new Map(options);
+
+// after
+const { map } = await createMap(options);
+```
+
+## Which map you get
+
+`renderer` tells you which map `createMap()` made:
+
+| `renderer` | Map |
+| --- | --- |
+| `"rijwind-gl"` | The 3D map |
+| `"maplibre"` | The standard [`Map`](/developers/mapchief/basemap) from `@rijwind/sdk` |
+
+You get the standard map when:
+
+- The browser has no WebGPU, or the 3D map can't start.
+- `style` is your own style URL or object. Only the [Rijwind styles](/developers/mapchief/styles) have a 3D version.
+- You use `hash`, `maxBounds`, `minPitch`, `maxPitch`, `transformRequest`, or a `projection` other than Mercator.
+- You set `engine: "maplibre"`.
+
+### Choosing explicitly
+
+```ts
+await createMap({ ...options, engine: "auto" });       // default
+await createMap({ ...options, engine: "maplibre" });   // always the standard map
+await createMap({ ...options, engine: "rijwind-gl" }); // the 3D map, or throw
+```
+
+With `engine: "rijwind-gl"`, `createMap()` rejects with the reason when it can't make a 3D map. Use this in tests, or on a page that only makes sense in 3D. It also turns off the late fallback below. If the 3D map then loses the graphics device for good, it sends an `error` event with `fatal: true` and stops drawing.
+
+### Late fallback
+
+A browser can take the graphics device away while the map is open, for example after a driver crash. If the device comes back, the 3D map recovers and sends a `recover` event.
+
+If it doesn't, a standard map replaces the 3D map in the same container, with the same view. Use `onFallback` to add your sources, layers, and listeners to the new map:
+
+```ts
+const { map } = await createMap({
+  ...options,
+  onFallback(standardMap, reason) {
+    console.warn("Switched to the standard map:", reason);
+    addMyLayers(standardMap);
+  },
+});
+addMyLayers(map);
+```
+
+## Browser support
+
+The 3D map works in current versions of Chrome and Edge on desktop and Android, in Safari 26 and later on macOS, iOS, and iPadOS, and in Firefox where WebGPU is on. Other browsers show the standard map.
+
+The 3D map is part of the `@rijwind/sdk` package, so you always run the version you installed. Your bundler puts it in a separate file of about 2 MB compressed. The browser only downloads that file when it can show the 3D map.
+
+### Content Security Policy
+
+If your website uses a Content Security Policy, allow the following:
+
+```text
+script-src  'self' 'wasm-unsafe-eval';
+worker-src  blob:;
+connect-src 'self' https://cdn.rijwind.com https://api.rijwind.com;
+```
+
+Without these rules, visitors get the standard map.
+
+## Options
+
+`createMap()` accepts the options of the standard [`Map`](/developers/mapchief/basemap) and these extra options:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `engine` | `"auto"` | [Choose the map](#choosing-explicitly) yourself with `"maplibre"` or `"rijwind-gl"`. |
+| `onFallback` | None | Function that receives the new map and the reason after a [late fallback](#late-fallback). |
+| `fov` | `36.87` | Vertical [field of view](#field-of-view) in degrees, from 0.1 to 150. Works on both maps. |
+| `lightPreset` | Depends on the style | Show the map at `"dawn"`, `"day"`, `"dusk"`, or `"night"`. See [Light presets](#light-presets). |
+| `cameraCollision` | `true` | Set to `false` to [keep the camera where you put it](#keeping-the-camera-clear). |
+| `streetDetail` | `true` | Set to `false` to hide [street detail](#street-detail). |
+| `engineUrl` | None | Load the 3D map from your own URL instead of the package. Most websites don't need this. Your lockfile doesn't check that copy. |
+
+`fov`, `lightPreset`, `cameraCollision`, and `streetDetail` need `@rijwind/sdk` 0.5.3 or later. Except for `fov`, they have no effect on the standard map.
+
+The 3D map supports these standard options:
+
+- **Rijwind.** `apiKey`, `style`, `language`, and `buildings`. Set `buildings` to `false` to hide buildings and trees.
+- **Camera.** `center`, `zoom`, `bearing`, `pitch`, `bounds`, `fitBoundsOptions`, `minZoom`, and `maxZoom`.
+- **Gestures.** `interactive`, `dragPan`, `scrollZoom`, `dragRotate`, `pitchWithRotate`, `touchZoomRotate`, `touchPitch`, `doubleClickZoom`, and `cooperativeGestures`.
+- **Interface.** `attributionControl` and `locale`.
+- **Text.** `localIdeographFontFamily`, the font on the visitor's device for Chinese, Japanese, and Korean text.
+
+The 3D map ignores `terrain` and `contours`. It always shows relief, and the Outdoor style includes contour lines.
+
+## Styles
+
+Every [Rijwind style](/developers/mapchief/styles) has a 3D version. Pass it as `style`, just like on the standard map. To switch later, call `setStyle` with a `MapStyle`, or with the name of the style on the 3D map:
+
+```ts
+if (renderer === "rijwind-gl") {
+  await map.setStyle("dark"); // streets · dark · grayscale · white · black · outdoor · satellite · hybrid
+}
+```
+
+`map.getStyle().name` tells you which style is active.
+
+`setStyle` replaces the complete style, just like in MapLibre. This removes your own sources, layers, images, and feature state, and any changes to the basemap layers. Add your layers in a `style.load` listener, so they come back after every switch. See the [example](#your-maplibre-code). Markers, popups, controls, and event listeners stay, and the map session continues.
+
+### Light presets
+
+Show any style at dawn, day, dusk, or night. Dark and Black start at night, and the other styles start at day.
+
+```ts
+const { renderer, map } = await createMap({
+  container: "map",
+  style: MapStyle.OUTDOOR,
+  lightPreset: "dusk",
+});
+
+if (renderer === "rijwind-gl") {
+  map.setLightPreset("night", { duration: 2000 }); // eases over 2 s; 0 = at once
+  map.getLightPreset(); // "night"
+}
+```
+
+Changing the light keeps your layers and their colors. The next `setStyle` goes back to the light of the new style, unless you pass one: `map.setStyle("satellite", { lightPreset: "dusk" })`.
+
+Code for Mapbox Standard also works: `map.setConfigProperty("basemap", "lightPreset", "dusk")`.
+
+## Street detail
+
+When you zoom in close, the 3D map shows the street itself, with lane markings, cycle lanes, crossings, signs, and lamp posts. It is available in the Netherlands and France, in every style except Satellite and Hybrid. Street detail has no extra cost.
+
+It is on by default. Turn it off when you create the map, or switch it later:
+
+```ts
+const { map } = await createMap({ container: "map", streetDetail: false });
+
+map.setStreetDetail(true);
+```
+
+## Label language
+
+Labels are in English by default, and places without an English name keep their local name. Set `language` to another [language code](/developers/mapchief/basemap#label-language), or to `"local"` for the names people use locally:
+
+```ts
+const { map } = await createMap({ container: "map", language: "local" });
+```
+
+Change the language later with `setLanguage`:
+
+```ts
+map.setLanguage("de"); // or "local", "en", …
+```
+
+On the 3D map, this loads the style again. Your own layers come back if you add them in a `style.load` listener.
+
+The 3D map shows Greek, Cyrillic, Vietnamese, Thai, Armenian, Georgian, Chinese, Japanese, Korean, Devanagari, Arabic, and Hebrew text without a plugin. On the standard map, Arabic and Hebrew need MapLibre's right-to-left text plugin. Names in scripts that neither map can draw, such as Bengali, Khmer, and Burmese, appear in English.
+
+## Camera
+
+### Field of view
+
+Set `fov` when you create the map, or change it later with `setVerticalFieldOfView`. The zoom level stays the same, so a narrower field of view moves the camera further away. The change sends `movestart`, `move`, and `moveend` events.
+
+To zoom in like a longer camera lens, without moving the camera, raise the zoom level at the same time:
+
+```ts
+const tele = 36.87 / 3; // a lens three times longer
+const lens = Math.tan(((36.87 / 2) * Math.PI) / 180) / Math.tan(((tele / 2) * Math.PI) / 180);
+map.setVerticalFieldOfView(tele);
+map.jumpTo({ zoom: map.getZoom() + Math.log2(lens) }); // ≈ +1.63
+```
+
+This shows the middle third of the view, three times larger.
+
+### Camera position and terrain height
+
+The 3D map can tell you where the camera is and how high the ground is:
+
+```ts
+map.cameraPosition(); // { lng, lat, altitude }, the position of the camera, with the altitude in meters above sea level
+map.queryTerrainElevation([6.8873, 45.8786]); // metres above sea level, or null
+map.getCamera().elevation; // the height of the ground the camera is placed on, in metres
+```
+
+`queryTerrainElevation` returns `null` for a place that isn't loaded, such as one far outside the view. This needs `@rijwind/sdk` 0.5.3 or later.
+
+### Keeping the camera clear
+
+The 3D map moves the camera when terrain or a building would block the view. This can change the zoom level for a moment. If your application controls the camera itself, for example to follow a route, turn it off:
+
+```ts
+const { map } = await createMap({ container: "map", cameraCollision: false });
+// or at runtime:
+map.setCameraCollision(false);
+```
+
+The camera then stays where you put it, even inside a mountain.
+
+## Your MapLibre code
+
+Most code for MapLibre GL JS works on the 3D map without changes:
+
+- **Sources.** GeoJSON sources with inline data or a URL, including `setData`, `generateId`, and clustering.
+- **Layers.** `fill`, `line`, `circle`, `symbol`, and `fill-extrusion` layers, with paint and layout properties, filters, zoom ranges, and `beforeId`.
+- **Basemap layers.** Find them in `map.getStyle().layers`, then hide, filter, restyle, or listen to them by ID.
+- **Images.** `addImage`, `loadImage`, `hasImage`, `listImages`, `updateImage`, and `removeImage`. Use your own names, because the style's icons are in the same list.
+- **Interaction.** Feature state, `queryRenderedFeatures`, `project`, and `unproject`.
+- **Camera.** `jumpTo`, `easeTo`, `flyTo`, `fitBounds`, `panTo`, `zoomTo`, `rotateTo`, `setPadding`, and the matching getters.
+- **Gestures.** Turn handlers on and off, such as `map.dragRotate.disable()`.
+- **Controls.** Your own controls, and MapLibre's `NavigationControl`, `GeolocateControl`, and `FullscreenControl`.
+- **Markers and popups.** `new map.Marker()` and `new map.Popup()`, with MapLibre's options and methods.
+
+This example works on both maps:
+
+```ts
+import { createMap, type MapLibreCompatibleMap } from "@rijwind/sdk/gl";
+
+const created = await createMap({ container: "map", center: [4.9, 52.37], zoom: 12 });
+const map: MapLibreCompatibleMap = created.map; // in JavaScript: const { map } = created;
+
+// Fires at start and again after every setStyle, which drops your layers.
+map.on("style.load", () => {
+  map.addSource("stops", { type: "geojson", data: "/stops.geojson" });
+  map.addLayer({
+    id: "stops",
+    type: "circle",
+    source: "stops",
+    paint: { "circle-radius": 6, "circle-color": "#2a4fef" },
+  });
+});
+
+map.on("click", "stops", (e) => {
+  new map.Popup()
+    .setLngLat(e.lngLat)
+    .setText(String(e.features?.[0]?.properties?.name ?? ""))
+    .addTo(map);
+});
+```
+
+In TypeScript, use the `MapLibreCompatibleMap` type for code that runs on both maps. Without it, TypeScript can't call methods such as `on`. For a method that only one map has, check `renderer` first.
+
+### Events
+
+The 3D map sends these events:
+
+- **Pointer.** `click`, `dblclick`, `contextmenu`, `mousedown`, `mouseup`, `mousemove`, and `mouseout`.
+- **Camera.** `dragstart`, `drag`, `dragend`, `movestart`, `move`, `moveend`, `zoom`, `rotate`, and `pitch`.
+- **Lifecycle.** `load`, `style.load`, `styledata`, `sourcedata`, `data`, `idle`, `error`, and `remove`.
+- **Only on the 3D map.** `recover` after the graphics device comes back, and `interact` when a visitor touches the map.
+
+`load` fires once, and `style.load` fires again after every `setStyle`. For events on a layer, use the pointer events or `mouseenter` and `mouseleave`. They include the matching features as `e.features`.
+
+### Differences to keep in mind
+
+- **Markers.** Use `new map.Marker()`. MapLibre's own `Marker` class doesn't work on the 3D map, but its `Popup` class does.
+- **Styles.** `setStyle` accepts a `MapStyle` or the name of a Rijwind style, not your own style.
+- **Terrain.** `setTerrain3D` only exists on the standard map. The 3D map always has terrain.
+- **Buildings.** `setBuildings(false)` also hides the trees. The `color` option only works on the standard map.
+- **Custom layers.** They draw with WebGPU, and `render(pass, args)` receives a WebGPU render pass. Custom layers for WebGL don't work.
+- **Fonts.** Text in a font that Rijwind doesn't host uses the regular font of the basemap.
+- **World copies.** The world appears once when you zoom out, without copies next to it.
+- **Camera methods.** `flyTo`, `easeTo`, and `fitBounds` return a promise that resolves when the camera arrives.
+- **First view.** `await map.loaded` resolves after the map draws its first view. `map.loaded()` still works like in MapLibre.
+
+## Not available yet
+
+If you need one of these features, set `engine: "maplibre"` to use the standard map.
+
+| Feature | What happens on the 3D map |
+| --- | --- |
+| Sources with tile URL templates (`tiles: [...]`) | Not drawn. You get an error or a warning in the console. |
+| TileJSON sources (`url`) | Not drawn, and you get no error. |
+| `image` sources, `heatmap` layers, `line-gradient`, and `fill-pattern` | Not drawn. You get an error or a warning in the console. |
+| Box zoom and keyboard navigation | Nothing happens. |
+| `querySourceFeatures` and `getProjection` | They throw an error. |
+| `setTerrain`, `setSky`, `setLight`, and `setProjection` | Ignored, with a warning in the console. Use [light presets](#light-presets) to change the light. |
+| `ScaleControl` | Doesn't work. |
+
+## Billing
+
+The 3D map costs one unit per map session, just like the standard map. Terrain, buildings, trees, and satellite imagery are included, and you can switch styles as often as you like. Only a [late fallback](#late-fallback) starts a new session. See [Quotas and rate limits](/developers/mapchief/quotas).
+
+Add [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys) to the project of a key you use in the browser.
+
+## Attribution
+
+The map shows the required data credits. Keep them visible. If you want to show the credits yourself, `map.attributions()` returns the current list on the 3D map.

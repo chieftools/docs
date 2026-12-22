@@ -1,0 +1,337 @@
+---
+title: Vector basemap
+description: Add the Rijwind basemap to your website with the SDK or your own MapLibre setup, and change how it looks.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>Vector basemap | Map Chief / Rijwind</title>
+</Head>
+
+Add an interactive map to your website with `@rijwind/sdk`, or connect the basemap to a MapLibre GL JS map you already have.
+
+## Quickstart
+
+Install the SDK:
+
+```sh
+npm install @rijwind/sdk
+```
+
+Then create a map with your [API key](/developers/mapchief/authentication):
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import { MapStyle, config } from "@rijwind/sdk";
+import "@rijwind/sdk/style.css";
+
+config.apiKey = "rw_live_•••YOUR_KEY•••";
+
+const { map } = await createMap({
+  container: "map",
+  style: MapStyle.LIGHT, // LIGHT · DARK · GRAYSCALE · WHITE · BLACK
+  center: [4.9041, 52.3676],
+  zoom: 10,
+});
+
+// Tear-down (the tile session is cleaned up with the map):
+// map.remove();
+```
+
+The SDK loads the tiles, fonts, and icons, and keeps the map working for as long as it is open.
+
+## How it works
+
+`createMap()` draws a [3D map](/developers/mapchief/3d-maps) with terrain, buildings, trees, and shadows. Tilt the map to see them. Browsers without WebGPU show the standard map instead, which uses MapLibre GL JS with the same styles.
+
+Both maps have the <ExternalLink href="https://maplibre.org/">MapLibre GL JS</ExternalLink> API, so the methods, events, and options you know work on either one.
+
+To always use the standard map, call `new Map(options)` from `@rijwind/sdk` with the same options. Do this when you want your own style, or [an option the 3D map doesn't support](/developers/mapchief/3d-maps#which-map-you-get).
+
+## How tile billing works
+
+You pay one unit per map session, not per tile. A visitor can pan, zoom, and switch styles as much as they like within a session. A session lasts about an hour, so a normal visit costs one unit.
+
+The SDK handles sessions for you. If you don't use the SDK, [send a session ID yourself](#without-the-sdk).
+
+## Ready-made styles
+
+Choose a style by its name in the SDK, or use its URL:
+
+| Style | URL |
+| --- | --- |
+| `light` (default) | `https://rijwind.com/styles/light.json` |
+| `dark` | `https://rijwind.com/styles/dark.json` |
+| `grayscale` | `https://rijwind.com/styles/grayscale.json` |
+| `white` | `https://rijwind.com/styles/white.json` |
+| `black` | `https://rijwind.com/styles/black.json` |
+| `outdoor` | `https://rijwind.com/styles/outdoor.json` |
+| `satellite` | `https://rijwind.com/styles/satellite.json` |
+| `hybrid` | `https://rijwind.com/styles/hybrid.json` |
+
+See [Styles and tilesets](/developers/mapchief/styles) for what each style shows.
+
+### Label language
+
+Labels are in English by default. Places without an English name keep their local name. Set `language` to use another language, or use `"local"` for local names, such as `Den Haag` instead of `The Hague`:
+
+```ts
+const { map } = await createMap({ container: "map", language: "nl" });
+
+// later, for example with a language switch:
+map.setLanguage("local"); // or "en", "de", "fr", …
+```
+
+Set `config.language` to change the default for every map.
+
+Supported codes are `ar, bg, cs, da, de, el, en, es, et, fa, fi, fr, ga, he, hi, hr, hu, id, it, ja, ko, lt, lv, mr, mt, ne, nl, no, pl, pt, ro, ru, sk, sl, sv, tr, uk, ur, vi, zh-Hans, zh-Hant`.
+
+The style URLs also use English labels. Your own style keeps its own labels unless you set a language. The standard map shows Arabic and Hebrew names in English. The [3D map](/developers/mapchief/3d-maps#label-language) shows them in their own script.
+
+### Without the SDK
+
+You can use the basemap with your own MapLibre GL JS setup:
+
+1. Call `GET /tiles/v1/token` with your API key. Send a `session` ID that stays the same for as long as the map is open.
+2. Download a style and replace `{{TILE_URL}}` with the `url` from the response. The style loads the tiles through MapLibre's `pmtiles://` protocol.
+3. Request a new token with the same `session` before the current one expires, and use the new URL.
+
+With the same `session`, extra tokens within an hour are free. Without one, every token costs a unit. See the [API reference](/api/mapchief/tiles) for all parameters and response fields.
+
+## Custom styling
+
+To match the map to your own colors, download a style, change its `layers`, and pass the result as `style` to the standard `Map` or your own MapLibre map. Layer IDs stay the same between releases, so your changes keep working.
+
+## Satellite imagery
+
+Satellite shows only imagery, and Hybrid adds roads, borders, and labels. In the Netherlands, both switch to high-resolution aerial photos when you zoom in to street level. Imagery has no extra cost.
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import { MapStyle } from "@rijwind/sdk";
+import "@rijwind/sdk/style.css";
+
+const { map } = await createMap({
+  container: "map",
+  style: MapStyle.HYBRID, // or MapStyle.SATELLITE for bare imagery
+  center: [4.9041, 52.3676],
+  zoom: 14,
+});
+```
+
+<Callout type="caution" title="Keep the data credit visible">
+  The imagery licenses require a credit on the map. The SDK and the ready-made styles add it for you.
+</Callout>
+
+### Satellite without the SDK
+
+The satellite styles combine several image layers. Download a style and fill in the URLs from the token response:
+
+```js
+const token = await fetch("https://api.rijwind.com/tiles/v1/token?key=YOUR_KEY")
+  .then((r) => r.json());
+
+const style = await fetch("https://rijwind.com/styles/hybrid.json").then((r) =>
+  r.text(),
+);
+
+map.setStyle(
+  JSON.parse(
+    style
+      .replaceAll("{{TILE_URL}}", token.url)
+      .replaceAll("{{SATELLITE_URL}}", token.satelliteUrl)
+      .replaceAll("{{SATELLITE_BASE_URL}}", token.satelliteBaseUrl)
+      .replaceAll("{{SATELLITE_OCEAN_URL}}", token.satelliteOceanUrl)
+      .replaceAll("{{SATELLITE_NL_URL}}", token.satelliteNlUrl)
+      .replaceAll("{{SATELLITE_BES_URL}}", token.satelliteBesUrl),
+  ),
+);
+```
+
+Use `satellite.json` for imagery without roads and labels. The style already has the right layer order, zoom levels, and credits.
+
+#### What the layers are
+
+You only need this if you build your own style. The token response has an `imagery` list with every image layer, from bottom to top. Each entry has a `url`, `role`, `country`, `minzoom`, `maxzoom`, `bounds`, and `attribution`.
+
+Add one raster source per entry, in the same order. When we add a country, it then appears on your map without a code change. Use `role` to decide how to draw a layer:
+
+| Role | Contents | How to draw it |
+| --- | --- | --- |
+| `base` | Ocean floor and polar ice | At the bottom. Without it, the sea is empty. |
+| `mosaic` | Satellite imagery of all land | Above the base. |
+| `ocean` | Open water | Above the mosaic. Fade it out after zoom level 9, so coastal imagery shows. |
+| `aerial` | High-resolution photos of one area | On top. Fade it in over half a zoom level from its `minzoom`. |
+
+The named fields that the example uses, such as `satelliteUrl` and `satelliteNlUrl`, contain the same layers.
+
+## Terrain and hillshade
+
+The map can show mountains in 3D and shade them for relief. Terrain has no extra cost. The 3D map always shows relief when you tilt it:
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import "@rijwind/sdk/style.css";
+
+const { map } = await createMap({
+  container: "map",
+  center: [6.87, 45.92], // somewhere with relief
+  zoom: 12,
+  pitch: 60,
+  terrain: true, // shaded relief on the standard map
+});
+```
+
+On the standard map, `terrain: true` adds shaded relief. Call `map.setTerrain3D(true)` to raise the terrain, and `map.setTerrain3D(false)` to flatten it. Only the standard map has this method, so check that `renderer` is `"maplibre"` first.
+
+To get the heights themselves, use the [Elevation API](/developers/mapchief/elevation).
+
+### Terrain without the SDK
+
+Use the `terrainUrl` from the token response as a `raster-dem` source:
+
+```js
+map.addSource("terrain", {
+  type: "raster-dem",
+  url: "pmtiles://<terrainUrl from /tiles/v1/token>",
+  tileSize: 512,
+  encoding: "terrarium",
+  maxzoom: 12,
+});
+map.addLayer({ id: "hillshade", type: "hillshade", source: "terrain" });
+// 3D:
+map.setTerrain({ source: "terrain", exaggeration: 1.2 });
+```
+
+Keep the terrain data credit visible on your map.
+
+## 3D buildings
+
+The map shows buildings with their measured height and roof shape in these countries:
+
+| Country | Coverage | 3D map | Standard map |
+| --- | --- | --- | --- |
+| Netherlands | Every building | Yes | Yes |
+| Germany | Every state except Thuringia | Yes | No |
+| Poland | 10 of the 16 voivodeships | Yes | No |
+| Switzerland | Most of the country, with gaps mainly in Vaud, Geneva, Valais, and Graubünden | Yes | No |
+| Liechtenstein | Included with Switzerland | Yes | No |
+| Luxembourg | Every building | Yes | No |
+
+Buildings outside the Netherlands need `@rijwind/sdk` 0.5.1 or later. 3D buildings have no extra cost.
+
+Buildings are on by default in the Streets styles. In Outdoor they are off, so pass `buildings: true` to show them. Zoom in to level 14 or closer and tilt the map:
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import "@rijwind/sdk/style.css";
+
+const { map } = await createMap({
+  container: "map",
+  center: [4.895, 52.37], // Amsterdam
+  zoom: 16,
+  pitch: 60,
+});
+
+// opting out, if you want a flat map:
+// createMap({ ..., buildings: false });
+
+// or toggle at runtime behind your own button:
+map.setBuildings(false);
+map.setBuildings(true);
+```
+
+`setBuildings(false)` also hides the trees on the 3D map. On the standard map, use `setBuildings({ color: "#334155" })` to change the color of the buildings.
+
+Keep the building data credit visible. It links to the <ExternalLink href="https://rijwind.com/credits">data credits</ExternalLink> per country.
+
+### 3D buildings without the SDK
+
+The token response has a `buildings` block with a base URL, a signed query string, and the area that each country covers. Load `{baseUrl}/{CC}/tileset.json?{query}` with a renderer for OGC 3D Tiles, and add the same query string to every request. Refresh it together with the tile token.
+
+This works for the countries in the `countries` list. The countries in `archives` use a format that only the SDK can read.
+
+## Outdoor & contour lines
+
+Outdoor adds shaded relief and contour lines to Streets. The browser draws the contour lines from the terrain data, so they stay sharp at every zoom level and have no extra cost.
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import { MapStyle } from "@rijwind/sdk";
+import "@rijwind/sdk/style.css";
+
+const { map } = await createMap({
+  container: "map",
+  style: MapStyle.OUTDOOR, // hillshade + contours, on automatically
+  center: [6.87, 45.92],
+  zoom: 12,
+});
+```
+
+### Outdoor without the SDK
+
+Draw the contour lines with <ExternalLink href="https://github.com/onthegomap/maplibre-contour">maplibre-contour</ExternalLink> and the Rijwind terrain tiles. It can't send an `Authorization` header, so your key is part of the URL. Use a key from a project with [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys). The terrain tiles are free.
+
+```js
+import mlcontour from "maplibre-contour";
+
+const demSource = new mlcontour.DemSource({
+  url: "https://api.rijwind.com/tiles/v1/terrain/{z}/{x}/{y}?key=YOUR_KEY",
+  encoding: "terrarium",
+  maxzoom: 12,
+  worker: true,
+});
+demSource.setupMaplibre(maplibregl);
+
+map.addSource("contours", {
+  type: "vector",
+  tiles: [
+    demSource.contourProtocolUrl({
+      // [minor, major] line spacing in metres, per zoom (coarse on purpose so
+      // flat areas near sea level stay uncluttered)
+      thresholds: { 11: [100, 500], 13: [50, 250] },
+      elevationKey: "ele",
+      levelKey: "level",
+      contourLayer: "contours",
+    }),
+  ],
+  maxzoom: 15,
+});
+
+map.addLayer({
+  id: "contour-lines",
+  type: "line",
+  source: "contours",
+  "source-layer": "contours",
+  paint: {
+    "line-color": "rgba(150,116,74,0.5)",
+    "line-width": ["match", ["get", "level"], 1, 1.1, 0.5],
+  },
+});
+
+map.addLayer({
+  id: "contour-labels",
+  type: "symbol",
+  source: "contours",
+  "source-layer": "contours",
+  filter: [">", ["get", "level"], 0],
+  layout: {
+    "symbol-placement": "line",
+    "text-size": 11,
+    "text-field": ["concat", ["number-format", ["get", "ele"], {}], " m"],
+    "text-font": ["Noto Sans Regular"],
+  },
+  paint: {
+    "text-color": "#6f5535",
+    "text-halo-color": "rgba(255,255,255,0.85)",
+    "text-halo-width": 1.2,
+  },
+});
+```
+
+Add the [hillshade layer](#terrain-without-the-sdk) for the complete Outdoor look.
+
+## What about raster tiles?
+
+Rijwind doesn't offer the basemap as raster tiles. For print or a GIS client that needs images, request a [static map](/developers/mapchief/static-maps) or render the vector basemap yourself.

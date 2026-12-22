@@ -1,0 +1,90 @@
+---
+title: Authentication
+description: Send your Rijwind API key with a request, limit it to your own domains, and give it only the scopes it needs.
+---
+
+import {Head} from "zudoku/components";
+
+<Head>
+  <title>Authentication | Map Chief / Rijwind</title>
+</Head>
+
+Every Rijwind API request needs an API key. Send it as a bearer token:
+
+```http
+Authorization: Bearer rw_live_•••YOUR_KEY•••
+```
+
+Keys that start with `rw_live_` are for production, and keys that start with `rw_test_` are for testing. Both use the same endpoints and count toward the same quota.
+
+## Where keys live
+
+Your account has projects, and each project has its own API keys. Manage them under <ExternalLink href="https://rijwind.com/dashboard/projects">Projects</ExternalLink> in the dashboard.
+
+All your keys share one [monthly quota](/developers/mapchief/quotas). Extra keys do not give you extra units.
+
+The dashboard shows a key only once, when you issue it. We store a hash, so we can't show it again. If you lose a key, issue a new one and revoke the old one.
+
+## Origin whitelist (browser-side keys)
+
+Anyone can read a key that you use in a browser. Add your domains to the project's allowed origins, so the API rejects requests from other websites with `403 Forbidden`.
+
+The API compares the list with the `Origin` header of the request, or with `Referer` when there is no `Origin`:
+
+- An origin is a scheme, a host, and an optional port, such as `https://example.com`. The API ignores the path and query string.
+- `https://*.example.com` matches `https://app.example.com`, but not `https://example.com`. Add both if you need both.
+- An empty list allows every origin.
+
+| Use case | Allowed origins |
+| --- | --- |
+| Production website | `https://yourapp.com` and `https://*.yourapp.com` |
+| Staging or preview | `https://staging.yourapp.com` and `https://*.preview.yourapp.com` |
+| Server-side code | Leave the list empty and keep the key in your secrets manager |
+| Mobile app | Leave the list empty, because apps send no `Origin`, and replace the key regularly |
+
+The list applies to every key in the project. Use separate projects for browser keys and server keys.
+
+## Scoped keys
+
+Give a key scopes to limit it to a part of the API. A request outside those scopes returns `403` with the error `scope_denied` and costs nothing.
+
+| Scope | Endpoints |
+| --- | --- |
+| `tiles` | Map tile tokens and terrain tiles |
+| `geocode` | Forward, reverse, and autocomplete geocoding |
+| `routing` | Directions, matrix, isochrone, map matching, optimized route, and elevation |
+| `static` | Static map images |
+
+A key without scopes can use every endpoint. Choose the smallest set that works:
+
+| Use case | Scopes |
+| --- | --- |
+| Map on a public website | `tiles` |
+| Address autocomplete in a form | `geocode` |
+| Route planner on your server | `geocode` and `routing` |
+
+Someone who copies a key with only the `tiles` scope can't use it to look up addresses or calculate routes at your expense.
+
+## Key transport
+
+Use the `Authorization` header wherever you can. The API also accepts the key as a `?key=` query parameter, for places that can't send a header, such as an `<img>` tag for a [static map](/developers/mapchief/static-maps). Query strings end up in server logs and browser history, so use a key with limited scopes there.
+
+## Keeping the key off the page (maps)
+
+A map in the browser needs a tile token, and the SDK normally requests one with your key. To keep the key on your server, create your own token endpoint and pass its address as `tokenUrl`. This needs `@rijwind/sdk` 0.5.0 or later, and works with both `new Map` and `createMap`.
+
+```ts
+const { map } = await createMap({ container: "map", tokenUrl: "/api/rijwind-tiles-token" });
+```
+
+Your endpoint must:
+
+1. Call `GET /tiles/v1/token` with your key.
+2. Pass on the `session` query parameter that the map sends, so one map session is billed once.
+3. Return the response unchanged.
+
+The map calls `tokenUrl` with a `GET` request without an `Authorization` header. The browser sends cookies only when the endpoint is on the same origin as your page. An endpoint on another origin has to allow the request with CORS and recognize it by its URL, for example with a signed URL.
+
+## Revoking a key
+
+Open the project's API keys and choose **Revoke** next to the key. Within seconds, requests with that key return `403` with the error `key_revoked`. You can't undo this, so issue a new key first if your application still needs one.

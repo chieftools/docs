@@ -1,0 +1,157 @@
+---
+title: Connect an AI agent
+description: Connect Claude, ChatGPT, Codex, Cursor, or another MCP-compatible AI client to Rijwind.
+---
+
+import {Head} from "zudoku/components";
+
+<Head>
+  <title>Connect an AI agent | Map Chief / Rijwind</title>
+</Head>
+
+Use this guide to connect an MCP-compatible AI client to Rijwind, so it can look up addresses, calculate routes, and draw maps for you.
+
+## Choose your task
+
+- [Connect an AI client](#connect-your-client)
+- [Review the available tools](#tools)
+- [Show a map in the conversation](#maps-in-the-conversation)
+- [Understand the cost and limits](#quotas-and-scopes)
+
+## Connect your client
+
+Your AI client must support remote MCP servers. Use this server URL:
+
+```text
+https://mcp.rijwind.com
+```
+
+You can connect in two ways:
+
+- **Sign in with your browser.** Use this for the Claude and ChatGPT apps. You don't need an API key.
+- **Use an API key.** Use this for coding agents such as Claude Code, Codex, and Cursor.
+
+Every plan includes the MCP server, including the free plan.
+
+For the clients that use an API key, [issue a key](/developers/mapchief#2-issue-an-api-key) in a project without [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys). A key from a project with allowed origins fails with `origin_required`.
+
+<span id="claude--chatgpt-apps-oauth-no-key-needed" />
+
+### Claude and ChatGPT apps
+
+1. Open the connector settings of the app. In Claude, go to **Settings**, **Connectors**, and choose **Add custom connector**.
+2. Enter `https://mcp.rijwind.com` as the URL.
+3. Sign in with your Rijwind account in the browser window that opens, and approve the connection.
+
+Rijwind creates an API key for the connection the first time you use it. You can find it in your dashboard in the **MCP Connector** project. Revoking that key doesn't disconnect the app, because Rijwind then creates a new one. To disconnect, remove the connector in the app.
+
+### Claude Code
+
+Add the server with your API key:
+
+```shell
+claude mcp add --transport http rijwind https://mcp.rijwind.com \
+  --header "Authorization: Bearer rw_live_•••YOUR_KEY•••"
+```
+
+To share the server with your team, add it to the `.mcp.json` file in your project. Claude Code reads the key from an environment variable, so it stays out of your repository:
+
+```json
+{
+  "mcpServers": {
+    "rijwind": {
+      "type": "http",
+      "url": "https://mcp.rijwind.com",
+      "headers": {
+        "Authorization": "Bearer ${RIJWIND_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+### Codex
+
+Add the server to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.rijwind]
+url = "https://mcp.rijwind.com"
+bearer_token_env_var = "RIJWIND_API_KEY"
+```
+
+Then set the key in your shell profile, so Codex can read it when it starts:
+
+```shell
+export RIJWIND_API_KEY="rw_live_•••YOUR_KEY•••"
+```
+
+The Codex extension for your editor uses the same file.
+
+### Cursor
+
+Add the server to `.cursor/mcp.json` in your project, or to `~/.cursor/mcp.json` to use it everywhere. Cursor reads the key from the `RIJWIND_API_KEY` environment variable:
+
+```json
+{
+  "mcpServers": {
+    "rijwind": {
+      "url": "https://mcp.rijwind.com",
+      "headers": {
+        "Authorization": "Bearer ${env:RIJWIND_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+The server then appears in the MCP section of the Cursor settings, where you can turn it on and off.
+
+### Other clients
+
+Any client that supports remote MCP servers over streamable HTTP can connect. Use `https://mcp.rijwind.com` as the URL. Sign in with OAuth, or send your API key in the `Authorization` header as `Bearer`, one space, and the key.
+
+### Try a request
+
+After connecting, give the client a specific task. For example:
+
+- How long is the bike ride from Amsterdam Central Station to Haarlem?
+- Show every place I can reach by car within 30 minutes of Utrecht on a map.
+- What is the best order to visit these six addresses?
+- Make a map image of the center of Ghent with a marker on the Belfry.
+
+## Tools
+
+| Tool | Action | Cost in units |
+| --- | --- | --- |
+| `geocode_forward` | Find an address or place | 1 |
+| `geocode_reverse` | Find the nearest address to a set of coordinates | 1 |
+| `geocode_autocomplete` | Complete a partly typed address or place | 0.1 |
+| `directions` | Calculate a route by car, bike, or foot | 1 |
+| `directions_matrix` | Calculate travel times and distances between many places | sources × targets |
+| `isochrone` | Find the area you can reach within a time or distance | 5 × locations × contours |
+| `map_matching` | Match a GPS trace to the road network | 1 |
+| `optimized_route` | Find the best order to visit a list of stops | 1 per location |
+| `static_map` | Make a map image | 1, or 2 for `@2x` |
+| `show_map` | Show an interactive map in the conversation | 1 per map session |
+
+<span id="what-the-server-wont-do" />
+
+The agent can only use these tools. It can't change your account, projects, plan, or payment settings.
+
+The tools use the same endpoints as the [REST API](/api/mapchief). Use the REST API for application code and fixed workflows.
+
+## Maps in the conversation
+
+The agent can show a map in two ways:
+
+- **`static_map`** returns an image. It works in every client that shows images, such as the Claude apps, Claude Code, and Cursor.
+- **`show_map`** opens an interactive map with markers, routes, and reachable areas. It works in clients that support <ExternalLink href="https://modelcontextprotocol.io/extensions/apps/overview">MCP Apps</ExternalLink>, such as the Claude apps, ChatGPT, and VS Code. Other clients get the data as text.
+
+You can pan and zoom an interactive map without extra cost. Two actions cost one unit each time you use them: switching a route between car, bike, and foot, and choosing a point to look up its address.
+
+## Quotas and scopes
+
+- A tool call costs the same as the matching API request and counts toward the same [monthly quota](/developers/mapchief/quotas). On the free plan, the tools stop working when you have used all your units.
+- A key with [scopes](/developers/mapchief/authentication#scoped-keys) only gives the agent the matching tools. With the `geocode` scope, for example, it only sees the three geocoding tools.
+- Each connection can make up to 120 requests per minute. After that, the server returns `429` until the next minute.

@@ -1,0 +1,108 @@
+---
+title: Map Chief / Rijwind
+description: Create a Rijwind account, issue an API key, and make your first geocoding request.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>Developer documentation | Map Chief / Rijwind</title>
+</Head>
+
+Use the Rijwind API to add maps, geocoding, and routing to your application. This guide takes you from a new account to a working request in three steps.
+
+<Callout type="note" title="Rijwind has its own accounts and API keys">
+  Use a Rijwind account and an API key from the Rijwind dashboard. Chief Tools accounts, tokens, and scopes do not work with this API yet.
+</Callout>
+
+## 1. Create an account
+
+<ExternalLink href="https://rijwind.com/register">Create a Rijwind account</ExternalLink> and verify your email address. You start on the free plan with one project. You don't need a credit card.
+
+## 2. Issue an API key
+
+1. Open <ExternalLink href="https://rijwind.com/dashboard/projects">Projects</ExternalLink> in the dashboard and choose your project.
+2. Go to its API keys and choose **Issue key**.
+3. Give the key a name, and select scopes if you want to limit what it can do.
+4. Copy the key and store it safely. It starts with `rw_live_`, and the dashboard shows it only once.
+
+A new project accepts requests from any website. Before you use a key in a browser, add your own domains to the project's [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys), so other websites can't use it.
+
+## 3. Make a request
+
+Search for an address:
+
+```sh
+curl https://api.rijwind.com/search/geocode/v1/forward \
+  -G \
+  -H "Authorization: Bearer rw_live_•••YOUR_KEY•••" \
+  --data-urlencode "q=Damrak 1, Amsterdam"
+```
+
+The response is a GeoJSON `FeatureCollection`, with the best match first:
+
+```json
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8956, 52.3754] },
+      "properties": {
+        "name": "Damrak",
+        "city": "Amsterdam",
+        "country": "Netherlands",
+        "countrycode": "NL",
+        "type": "street"
+      }
+    }
+  ]
+}
+```
+
+If you get `401 Unauthorized`, check that the header is `Bearer`, one space, and then the complete key.
+
+## In a browser app
+
+Browsers can call the API directly, because it accepts cross-origin requests. Use a key from a project with allowed origins.
+
+```js
+const url = new URL("https://api.rijwind.com/search/geocode/v1/forward");
+url.searchParams.set("q", "Damrak 1, Amsterdam");
+
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${import.meta.env.VITE_RIJWIND_KEY}` },
+});
+const data = await res.json();
+```
+
+## Show a map
+
+The same key draws a map with the `@rijwind/sdk` package:
+
+```ts
+import { createMap } from "@rijwind/sdk/gl";
+import { config } from "@rijwind/sdk";
+import "@rijwind/sdk/style.css";
+
+config.apiKey = "rw_live_•••YOUR_KEY•••";
+
+const { map } = await createMap({
+  container: "map",
+  center: [4.8926, 52.3731],
+  zoom: 16,
+  pitch: 60,
+});
+```
+
+Browsers without WebGPU show the standard map automatically. Continue with the [vector basemap](/developers/mapchief/basemap), or read what the [3D map](/developers/mapchief/3d-maps) can do.
+
+## Live playground
+
+Try a request with your own key in the <ExternalLink href="https://rijwind.com/dashboard/playground">dashboard playground</ExternalLink> before you write any code. These are real requests, so they count toward your quota.
+
+## API versions
+
+The version is part of each path, such as `/directions/v1`. We add endpoints, optional parameters, and response fields to v1 at any time, so ignore fields you don't know.
+
+We announce breaking changes by email at least 30 days in advance. If we release a v2, v1 keeps working for at least 12 months after the announcement.
