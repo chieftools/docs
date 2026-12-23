@@ -59,6 +59,10 @@ These requests don't cost units.
 
 If a script on your server gets `origin_required` or `origin_not_allowed`, use a key from a project without allowed origins. Read more about [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys) and [scopes](/developers/mapchief/authentication#scoped-keys).
 
+### 404 Not Found
+
+The code is `not_found`. The [boundary](/developers/mapchief/boundaries) with this ID does not exist. This request costs one unit.
+
 ### 429 Too Many Requests
 
 The code is `quota_exhausted`. You used all your units, or reached your spending cap on a plan with a soft cap. Your <ExternalLink href="https://rijwind.com/dashboard">dashboard</ExternalLink> shows when your [usage resets](/developers/mapchief/quotas#when-usage-resets).

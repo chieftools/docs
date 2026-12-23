@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: A quick introduction to Rijwind, the European maps API with a vector basemap, geocoding, and routing under one key.
+description: A quick introduction to Rijwind, the European maps API with a vector basemap, geocoding, boundaries, and routing under one key.
 ---
 
 import {Callout, Head} from "zudoku/components";
@@ -18,6 +18,7 @@ Rijwind is a European, privacy-friendly maps API. One API key gives you:
 - **Maps.** A vector basemap for MapLibre GL JS, and a [3D map](/developers/mapchief/3d-maps) with terrain, buildings, trees, and shadows that uses the same styles and the same MapLibre API. You can also request a map as an [image](/developers/mapchief/static-maps).
 - **Geocoding.** Find the coordinates of an address or place, or the address at a set of coordinates, anywhere in the world.
 - **Routing.** Directions, travel-time matrices, reachable areas, GPS map matching, and optimized stop order for car, bike, and foot.
+- **Boundaries.** Find the municipality, region, or country of a point, and get [outlines](/developers/mapchief/boundaries) as GeoJSON.
 - **Elevation.** Look up the [height of the ground](/developers/mapchief/elevation) at a point or along a route.
 
 ## What's in v1
@@ -36,6 +37,7 @@ Rijwind counts usage in units. Most requests cost one unit, and every endpoint u
 | `POST /map-matching/v1` | 1 unit |
 | `POST /optimized-route/v1` | 1 unit per location, up to 20 units |
 | `POST /elevation/v1` | 1 unit |
+| `GET /boundaries/v1`, `/lookup`, and `/{id}` | 1 unit |
 | `GET /styles/v1/{style}/static/…` | 1 unit, or 2 units for `@2x` |
 
 The [API reference](/api/mapchief) lists every parameter and response.

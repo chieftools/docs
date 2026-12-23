@@ -1,0 +1,171 @@
+---
+title: Boundaries
+description: Find out which municipality, region, or country a point is in, list the areas inside a region, and get outlines as GeoJSON.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>Boundaries API | Map Chief / Rijwind</title>
+</Head>
+
+The Boundaries API gives you countries, regions, municipalities, and neighborhoods worldwide, with their outlines as GeoJSON. Use it to find the municipality of an address, fill a list of provinces, or color areas on a map.
+
+There are three requests, and each one costs one unit:
+
+- [Look up a point](#find-the-areas-at-a-point) to get every area it is in.
+- [Search](#search-and-list-areas) by name, or list all areas of one kind.
+- [Get one area](#get-the-full-outline) with its full outline.
+
+An API key with [scopes](/developers/mapchief/authentication#scoped-keys) needs the `geocode` scope.
+
+## Find the areas at a point
+
+Send the coordinates to `GET /boundaries/v1/lookup`:
+
+```http
+GET /boundaries/v1/lookup?lat=52.3676&lon=4.9041 HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+```
+
+The response lists every area at that point, from large to small. This is the municipality from that list:
+
+```json
+{
+  "type": "Feature",
+  "id": "bfb37070-17e8-45c8-bbe0-4b3b5de8207e",
+  "bbox": [4.7287776, 52.2779766, 5.1076933, 52.4310638],
+  "geometry": null,
+  "properties": {
+    "name": "Amsterdam",
+    "type": "county",
+    "localType": "municipality",
+    "code": "0363",
+    "country": "NL",
+    "regionCode": "NL-NH",
+    "population": 918117,
+    "areaKm2": 243.67,
+    "center": [4.8979755, 52.3745403],
+    "parents": [
+      { "id": "…", "name": "Nederland", "type": "country" },
+      { "id": "…", "name": "Noord-Holland", "type": "region" }
+    ]
+  }
+}
+```
+
+If you only need one kind of area, add its [type](#types-of-areas). `type=county` returns only the municipality here. A point at sea returns an empty list.
+
+To start from an address, [find its coordinates](/developers/mapchief#3-make-a-request) first.
+
+## Search and list areas
+
+`GET /boundaries/v1` finds areas by one or more filters. Use at least one of `name`, `country`, `type`, or `within`.
+
+### Find an area by name
+
+```http
+GET /boundaries/v1?name=Utrecht&country=NL HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+```
+
+The name must match completely, in any language. Capitals and accents don't matter. Several areas can have the same name, such as the province, the municipality, and the city of Utrecht. Add `type` or `localType` to choose one.
+
+You can find a Dutch municipality by its official code with `country=NL&code=0363`.
+
+### List everything inside an area
+
+Use the `id` of an area as `within`. This request returns all municipalities of a province, with outlines you can draw:
+
+```http
+GET /boundaries/v1?within=$PROVINCE_ID&type=county&geometry=simplified&limit=100 HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+```
+
+### Get the next page
+
+A page has 20 areas, or up to 100 with `limit`. If there are more, the response has a number in `next`. Send it as `after`, with the same filters, until `next` is `null`.
+
+```json
+{
+  "type": "FeatureCollection",
+  "features": [],
+  "next": 100
+}
+```
+
+Each page costs one unit. The 342 municipalities of the Netherlands are four pages of 100.
+
+## Types of areas
+
+Countries use different words for the same level. `type` is the same everywhere, so you can use it to compare countries. `localType` is what the country itself calls the area, in English.
+
+| In the Netherlands | `type` | `localType` |
+| --- | --- | --- |
+| Province | `region` | `province` |
+| Municipality | `county` | `municipality` |
+
+The level of a municipality is not the same in every country. Look up a point you know to see which types a country uses. The [API reference](/api/mapchief) lists all types.
+
+<Callout type="note" title="Coverage differs per country">
+  Municipalities are available in most countries. Neighborhoods are complete in some cities and missing in others.
+</Callout>
+
+## Choose an outline
+
+Searches and lookups leave the outline out, so `geometry` is `null`. Add `geometry=simplified` to get an outline for a map. It has far fewer points, and neighbors of the same type keep the same border, so you don't see gaps between them.
+
+### Get the full outline
+
+Request one area by its `id` to get every point of its outline:
+
+```http
+GET /boundaries/v1/bfb37070-17e8-45c8-bbe0-4b3b5de8207e HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+```
+
+The full outline of a country can be several megabytes. Add `geometry=simplified` if you only want to draw it. An unknown ID returns `404` and costs one unit.
+
+## Draw the areas on a map
+
+The response is a GeoJSON `FeatureCollection`, so you can use it as a map source. This example draws the municipalities of the province of Utrecht on a [map](/developers/mapchief#show-a-map) you already have:
+
+```js
+async function boundaries(params) {
+  const res = await fetch(`https://api.rijwind.com/boundaries/v1?${new URLSearchParams(params)}`, {
+    headers: { Authorization: `Bearer ${API_KEY}` },
+  });
+  if (!res.ok) throw new Error((await res.json()).message);
+  return res.json();
+}
+
+const provinces = await boundaries({ country: "NL", type: "region", name: "Utrecht" });
+const municipalities = await boundaries({
+  within: provinces.features[0].id,
+  type: "county",
+  geometry: "simplified",
+  limit: 100,
+});
+
+map.addSource("municipalities", { type: "geojson", data: municipalities });
+map.addLayer({
+  id: "municipalities",
+  type: "line",
+  source: "municipalities",
+  paint: { "line-color": "#2563eb", "line-width": 2 },
+});
+```
+
+## Names in other languages
+
+Names are in the local language. Add `lang`, such as `lang=en`, for another one. An area without a name in that language keeps its local name. The names in `parents` are always local.
+
+## Store the data
+
+You can store the areas in your own database. We update them about once a month, and an area normally keeps its `id`.
+
+The data is open, and its licenses ask you to credit the sources. The <ExternalLink href="https://rijwind.com/credits">credits page</ExternalLink> lists them.

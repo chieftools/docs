@@ -1013,6 +1013,11 @@ const config: ZudokuConfig = {
                                     label: 'Elevation',
                                 },
                                 {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/boundaries',
+                                    label: 'Boundaries',
+                                },
+                                {
                                     type: 'link',
                                     label: 'REST API reference',
                                     to: '/api/mapchief',
