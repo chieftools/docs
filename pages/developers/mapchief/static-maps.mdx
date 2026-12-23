@@ -127,6 +127,22 @@ Hide place names, road labels, road shields, and point of interest icons to get 
 ?labels=false
 ```
 
+## 3D buildings and terrain
+
+Images are flat by default, also when you tilt the map. Two options change that:
+
+- `3d=true` draws 3D buildings and trees. They are visible from about zoom 14.
+- `terrain=true` raises mountains and valleys to their real height.
+
+Add a bearing and a pitch to the position, because both options show little from straight above:
+
+```text
+/styles/v1/light/static/4.9004,52.3692,16,0,60/800x500.png?3d=true&key=YOUR_KEY
+/styles/v1/light/static/7.75,46.0,11.5,30,60/800x500.png?terrain=true&key=YOUR_KEY
+```
+
+Both cost the same as a flat image, but take longer to render. 3D buildings have their own data sources, which the credit in the image names. If you remove the credit, show those sources elsewhere in your product too.
+
 ## With the SDK
 
 Let <ExternalLink href="https://www.npmjs.com/package/@chieftools/mapchief">`@chieftools/mapchief`</ExternalLink> build the URL. This works in Node.js and in the browser:
