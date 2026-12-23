@@ -9,7 +9,7 @@ import {Callout, Head} from "zudoku/components";
   <title>3D maps | Map Chief / Rijwind</title>
 </Head>
 
-Use `createMap()` from `@rijwind/sdk/gl` to show a map with 3D terrain, buildings, trees, and shadows. It uses the same styles, API key, and billing as the standard map.
+Use `createMap()` from `@chieftools/mapchief/gl` to show a map with 3D terrain, buildings, trees, and shadows. It uses the same styles, API key, and billing as the standard map.
 
 The 3D map needs a browser with WebGPU. In other browsers, or when you use an option that the 3D map doesn't support, `createMap()` gives you the standard map with the same options. Code that uses the shared MapLibre API works on both.
 
@@ -20,13 +20,13 @@ The 3D map needs a browser with WebGPU. In other browsers, or when you use an op
 ## Quickstart
 
 ```sh
-npm install @rijwind/sdk
+npm install @chieftools/mapchief
 ```
 
 ```ts
-import { createMap } from "@rijwind/sdk/gl";
-import { MapStyle, config } from "@rijwind/sdk";
-import "@rijwind/sdk/style.css"; // used when the standard map is picked
+import { createMap } from "@chieftools/mapchief/gl";
+import { MapStyle, config } from "@chieftools/mapchief";
+import "@chieftools/mapchief/style.css"; // used when the standard map is picked
 
 config.apiKey = "rw_live_•••YOUR_KEY•••";
 
@@ -60,7 +60,7 @@ const { map } = await createMap(options);
 | `renderer` | Map |
 | --- | --- |
 | `"rijwind-gl"` | The 3D map |
-| `"maplibre"` | The standard [`Map`](/developers/mapchief/basemap) from `@rijwind/sdk` |
+| `"maplibre"` | The standard [`Map`](/developers/mapchief/basemap) from `@chieftools/mapchief` |
 
 You get the standard map when:
 
@@ -100,7 +100,7 @@ addMyLayers(map);
 
 The 3D map works in current versions of Chrome and Edge on desktop and Android, in Safari 26 and later on macOS, iOS, and iPadOS, and in Firefox where WebGPU is on. Other browsers show the standard map.
 
-The 3D map is part of the `@rijwind/sdk` package, so you always run the version you installed. Your bundler puts it in a separate file of about 2 MB compressed. The browser only downloads that file when it can show the 3D map.
+The 3D map is installed together with the `@chieftools/mapchief` package, so you always run the version you installed. Your bundler puts it in a separate file of about 2 MB compressed. The browser only downloads that file when it can show the 3D map.
 
 ### Content Security Policy
 
@@ -128,7 +128,7 @@ Without these rules, visitors get the standard map.
 | `streetDetail` | `true` | Set to `false` to hide [street detail](#street-detail). |
 | `engineUrl` | None | Load the 3D map from your own URL instead of the package. Most websites don't need this. Your lockfile doesn't check that copy. |
 
-`fov`, `lightPreset`, `cameraCollision`, and `streetDetail` need `@rijwind/sdk` 0.5.3 or later. Except for `fov`, they have no effect on the standard map.
+`lightPreset`, `cameraCollision`, and `streetDetail` have no effect on the standard map.
 
 The 3D map supports these standard options:
 
@@ -232,7 +232,7 @@ map.queryTerrainElevation([6.8873, 45.8786]); // metres above sea level, or null
 map.getCamera().elevation; // the height of the ground the camera is placed on, in metres
 ```
 
-`queryTerrainElevation` returns `null` for a place that isn't loaded, such as one far outside the view. This needs `@rijwind/sdk` 0.5.3 or later.
+`queryTerrainElevation` returns `null` for a place that isn't loaded, such as one far outside the view.
 
 ### Keeping the camera clear
 
@@ -263,7 +263,7 @@ Most code for MapLibre GL JS works on the 3D map without changes:
 This example works on both maps:
 
 ```ts
-import { createMap, type MapLibreCompatibleMap } from "@rijwind/sdk/gl";
+import { createMap, type MapLibreCompatibleMap } from "@chieftools/mapchief/gl";
 
 const created = await createMap({ container: "map", center: [4.9, 52.37], zoom: 12 });
 const map: MapLibreCompatibleMap = created.map; // in JavaScript: const { map } = created;

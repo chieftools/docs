@@ -36,9 +36,9 @@ Streets is the general-purpose map. It comes in five color variants:
 | `black` | `https://rijwind.com/styles/black.json` |
 
 ```ts
-import { createMap } from "@rijwind/sdk/gl";
-import { MapStyle } from "@rijwind/sdk";
-import "@rijwind/sdk/style.css";
+import { createMap } from "@chieftools/mapchief/gl";
+import { MapStyle } from "@chieftools/mapchief";
+import "@chieftools/mapchief/style.css";
 
 const { map } = await createMap({ container: "map", style: MapStyle.STREETS });
 // STREETS · LIGHT · DARK · GRAYSCALE · WHITE · BLACK
@@ -50,9 +50,9 @@ map.setStyle(MapStyle.DARK); // switch later, same map session
 Outdoor adds shaded relief and contour lines to Streets. Use it for cycling, hiking, and other outdoor maps.
 
 ```ts
-import { createMap } from "@rijwind/sdk/gl";
-import { MapStyle } from "@rijwind/sdk";
-import "@rijwind/sdk/style.css";
+import { createMap } from "@chieftools/mapchief/gl";
+import { MapStyle } from "@chieftools/mapchief";
+import "@chieftools/mapchief/style.css";
 
 const { map } = await createMap({
   container: "map",
@@ -69,9 +69,9 @@ The browser draws the contour lines from the terrain data, so they stay sharp at
 Satellite shows only imagery. Hybrid adds roads, borders, and labels. In the Netherlands, both switch to high-resolution aerial photos when you zoom in to street level.
 
 ```ts
-import { createMap } from "@rijwind/sdk/gl";
-import { MapStyle } from "@rijwind/sdk";
-import "@rijwind/sdk/style.css";
+import { createMap } from "@chieftools/mapchief/gl";
+import { MapStyle } from "@chieftools/mapchief";
+import "@chieftools/mapchief/style.css";
 
 const { map } = await createMap({
   container: "map",

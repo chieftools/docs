@@ -9,22 +9,22 @@ import {Callout, Head} from "zudoku/components";
   <title>Vector basemap | Map Chief / Rijwind</title>
 </Head>
 
-Add an interactive map to your website with `@rijwind/sdk`, or connect the basemap to a MapLibre GL JS map you already have.
+Add an interactive map to your website with `@chieftools/mapchief`, or connect the basemap to a MapLibre GL JS map you already have.
 
 ## Quickstart
 
 Install the SDK:
 
 ```sh
-npm install @rijwind/sdk
+npm install @chieftools/mapchief
 ```
 
 Then create a map with your [API key](/developers/mapchief/authentication):
 
 ```ts
-import { createMap } from "@rijwind/sdk/gl";
-import { MapStyle, config } from "@rijwind/sdk";
-import "@rijwind/sdk/style.css";
+import { createMap } from "@chieftools/mapchief/gl";
+import { MapStyle, config } from "@chieftools/mapchief";
+import "@chieftools/mapchief/style.css";
 
 config.apiKey = "rw_live_•••YOUR_KEY•••";
 
@@ -41,13 +41,28 @@ const { map } = await createMap({
 
 The SDK loads the tiles, fonts, and icons, and keeps the map working for as long as it is open.
 
+### Moving from `@rijwind/sdk`
+
+`@chieftools/mapchief` replaces the `@rijwind/sdk` package. New features only come to the new package. To move your website over:
+
+1. Replace the package:
+
+   ```sh
+   npm uninstall @rijwind/sdk
+   npm install @chieftools/mapchief
+   ```
+
+2. Replace `@rijwind/sdk` with `@chieftools/mapchief` in your imports.
+
+Your API key and the rest of your map code stay the same. The new package has no live traffic or weather layers, because we no longer offer them.
+
 ## How it works
 
 `createMap()` draws a [3D map](/developers/mapchief/3d-maps) with terrain, buildings, trees, and shadows. Tilt the map to see them. Browsers without WebGPU show the standard map instead, which uses MapLibre GL JS with the same styles.
 
 Both maps have the <ExternalLink href="https://maplibre.org/">MapLibre GL JS</ExternalLink> API, so the methods, events, and options you know work on either one.
 
-To always use the standard map, call `new Map(options)` from `@rijwind/sdk` with the same options. Do this when you want your own style, or [an option the 3D map doesn't support](/developers/mapchief/3d-maps#which-map-you-get).
+To always use the standard map, call `new Map(options)` from `@chieftools/mapchief` with the same options. Do this when you want your own style, or [an option the 3D map doesn't support](/developers/mapchief/3d-maps#which-map-you-get).
 
 ## How tile billing works
 
@@ -108,9 +123,9 @@ To match the map to your own colors, download a style, change its `layers`, and 
 Satellite shows only imagery, and Hybrid adds roads, borders, and labels. In the Netherlands, both switch to high-resolution aerial photos when you zoom in to street level. Imagery has no extra cost.
 
 ```ts
-import { createMap } from "@rijwind/sdk/gl";
-import { MapStyle } from "@rijwind/sdk";
-import "@rijwind/sdk/style.css";
+import { createMap } from "@chieftools/mapchief/gl";
+import { MapStyle } from "@chieftools/mapchief";
+import "@chieftools/mapchief/style.css";
 
 const { map } = await createMap({
   container: "map",
@@ -171,8 +186,8 @@ The named fields that the example uses, such as `satelliteUrl` and `satelliteNlU
 The map can show mountains in 3D and shade them for relief. Terrain has no extra cost. The 3D map always shows relief when you tilt it:
 
 ```ts
-import { createMap } from "@rijwind/sdk/gl";
-import "@rijwind/sdk/style.css";
+import { createMap } from "@chieftools/mapchief/gl";
+import "@chieftools/mapchief/style.css";
 
 const { map } = await createMap({
   container: "map",
@@ -219,13 +234,13 @@ The map shows buildings with their measured height and roof shape in these count
 | Liechtenstein | Included with Switzerland | Yes | No |
 | Luxembourg | Every building | Yes | No |
 
-Buildings outside the Netherlands need `@rijwind/sdk` 0.5.1 or later. 3D buildings have no extra cost.
+3D buildings have no extra cost.
 
 Buildings are on by default in the Streets styles. In Outdoor they are off, so pass `buildings: true` to show them. Zoom in to level 14 or closer and tilt the map:
 
 ```ts
-import { createMap } from "@rijwind/sdk/gl";
-import "@rijwind/sdk/style.css";
+import { createMap } from "@chieftools/mapchief/gl";
+import "@chieftools/mapchief/style.css";
 
 const { map } = await createMap({
   container: "map",
@@ -257,9 +272,9 @@ This works for the countries in the `countries` list. The countries in `archives
 Outdoor adds shaded relief and contour lines to Streets. The browser draws the contour lines from the terrain data, so they stay sharp at every zoom level and have no extra cost.
 
 ```ts
-import { createMap } from "@rijwind/sdk/gl";
-import { MapStyle } from "@rijwind/sdk";
-import "@rijwind/sdk/style.css";
+import { createMap } from "@chieftools/mapchief/gl";
+import { MapStyle } from "@chieftools/mapchief";
+import "@chieftools/mapchief/style.css";
 
 const { map } = await createMap({
   container: "map",

@@ -71,7 +71,7 @@ Use the `Authorization` header wherever you can. The API also accepts the key as
 
 ## Keeping the key off the page (maps)
 
-A map in the browser needs a tile token, and the SDK normally requests one with your key. To keep the key on your server, create your own token endpoint and pass its address as `tokenUrl`. This needs `@rijwind/sdk` 0.5.0 or later, and works with both `new Map` and `createMap`.
+A map in the browser needs a tile token, and the SDK normally requests one with your key. To keep the key on your server, create your own token endpoint and pass its address as `tokenUrl`. This works with both `new Map` and `createMap`.
 
 ```ts
 const { map } = await createMap({ container: "map", tokenUrl: "/api/rijwind-tiles-token" });
