@@ -51,7 +51,7 @@ To always use the standard map, call `new Map(options)` from `@rijwind/sdk` with
 
 ## How tile billing works
 
-You pay one unit per map session, not per tile. A visitor can pan, zoom, and switch styles as much as they like within a session. A session lasts about an hour, so a normal visit costs one unit.
+You pay one unit per map session, not per tile. A visitor can pan, zoom, and switch styles as much as they like within a session. A session lasts 24 hours, so a map that stays open all day costs one unit. If the visitor changes to another network, it can count once more.
 
 The SDK handles sessions for you. If you don't use the SDK, [send a session ID yourself](#without-the-sdk).
 
@@ -97,7 +97,7 @@ You can use the basemap with your own MapLibre GL JS setup:
 2. Download a style and replace `{{TILE_URL}}` with the `url` from the response. The style loads the tiles through MapLibre's `pmtiles://` protocol.
 3. Request a new token with the same `session` before the current one expires, and use the new URL.
 
-With the same `session`, extra tokens within an hour are free. Without one, every token costs a unit. See the [API reference](/api/mapchief/tiles) for all parameters and response fields.
+With the same `session`, extra tokens within 24 hours are free. Without one, every token costs a unit. See the [API reference](/api/mapchief/tiles) for all parameters and response fields.
 
 ## Custom styling
 
