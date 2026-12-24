@@ -225,16 +225,16 @@ Keep the terrain data credit visible on your map.
 
 ## 3D buildings
 
-The map shows buildings with their measured height and roof shape in these countries:
+The 3D map and the standard map show buildings with their measured height and roof shape in these countries:
 
-| Country | Coverage | 3D map | Standard map |
-| --- | --- | --- | --- |
-| Netherlands | Every building | Yes | Yes |
-| Germany | Every state except Thuringia | Yes | No |
-| Poland | 10 of the 16 voivodeships | Yes | No |
-| Switzerland | Most of the country, with gaps mainly in Vaud, Geneva, Valais, and Graubünden | Yes | No |
-| Liechtenstein | Included with Switzerland | Yes | No |
-| Luxembourg | Every building | Yes | No |
+| Country | Coverage |
+| --- | --- |
+| Netherlands | Every building |
+| Germany | Every state except Thuringia |
+| Poland | 10 of the 16 voivodeships |
+| Switzerland | Most of the country, with gaps mainly in Vaud, Geneva, Valais, and Graubünden |
+| Liechtenstein | Included with Switzerland |
+| Luxembourg | Every building |
 
 3D buildings have no extra cost.
 
@@ -261,13 +261,13 @@ map.setBuildings(true);
 
 `setBuildings(false)` also hides the trees on the 3D map. On the standard map, use `setBuildings({ color: "#334155" })` to change the color of the buildings.
 
-Keep the building data credit visible. It links to the <ExternalLink href="https://rijwind.com/credits">data credits</ExternalLink> per country.
+Keep the credit for the building data visible. Every source is listed in the <ExternalLink href="https://rijwind.com/credits">data credits</ExternalLink> per country.
 
 ### 3D buildings without the SDK
 
 The token response has a `buildings` block with a base URL, a signed query string, and the area that each country covers. Load `{baseUrl}/{CC}/tileset.json?{query}` with a renderer for OGC 3D Tiles, and add the same query string to every request. Refresh it together with the tile token.
 
-This works for the countries in the `countries` list. The countries in `archives` use a format that only the SDK can read.
+This works for the countries in the `countries` list, which is only the Netherlands. These files are older than the buildings the SDK shows, and we plan to remove them. Use the SDK for new maps.
 
 ## Outdoor & contour lines
 
