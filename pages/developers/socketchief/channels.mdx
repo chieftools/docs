@@ -104,6 +104,23 @@ A channel name can have up to 164 characters, including its prefix. Use letters,
 
 KB means 1,024 bytes on this page.
 
+### Plan limits
+
+All applications of your team share the limits of your plan. [Get the team](/api/socketchief/team#get-the-team) to read them, or open **Settings** > **Usage** in Socket Chief.
+
+| Limit | What counts |
+|---|---|
+| Connections | Clients connected at the same time |
+| Traffic | Data sent to clients in a calendar month, in UTC. An event that goes to 100 clients counts 100 times. 1 GB is 1,000,000,000 bytes. |
+| API requests | Requests to the Pusher HTTP API, per second and per minute. A batch is one request. |
+| Applications | Applications in your team |
+
+There is no limit on the number of messages. The number of messages shown with a plan is an estimate based on its traffic.
+
+Socket Chief emails your team at 80% and 100% of the connections or traffic. Traffic over the limit does not stop your applications right away. On the free plan, Socket Chief pauses them when you use twice the traffic of the plan. New clients then cannot connect and nobody can publish events until the next month starts or you upgrade. Clients that are already connected stay connected.
+
+See [When you exceed a limit](#when-you-exceed-a-limit) for the errors your server and clients receive.
+
 ### Events from your server
 
 These limits apply when your server publishes through the Pusher HTTP API.
@@ -116,7 +133,9 @@ These limits apply when your server publishes through the Pusher HTTP API.
 | Request size | 2 MB | Not documented |
 | Age of the request signature | 10 minutes | 10 minutes |
 
-Socket Chief has no rate limit on publishing. To send data that does not fit in one event, publish an ID and let clients fetch the rest from your server.
+Your plan sets how many [requests](#plan-limits) your server can send. When you publish many events at once, send them in batches to use fewer requests.
+
+To send data that does not fit in one event, publish an ID and let clients fetch the rest from your server.
 
 ### Events from clients
 
@@ -147,7 +166,9 @@ A client can follow 100 users, the same as on Pusher Channels. If the `watchlist
 
 ### Connections
 
-Socket Chief sets no fixed maximum on connections per application, channels per application, or channels per connection.
+Your plan sets how many [clients](#plan-limits) can connect at the same time. At the limit, Socket Chief closes new connections with code `4004` and leaves existing ones alone. Pusher client libraries do not reconnect after this code, so call `pusher.connect()` again later.
+
+There is no fixed maximum on channels per application or channels per connection.
 
 Pusher client libraries keep the connection alive for you. If you write your own client, use protocol version 6 or 7 and answer `pusher:ping` with `pusher:pong`. Socket Chief sends the ping after 120 seconds without a message from the client and closes the connection when nothing comes back within 15 seconds.
 
@@ -176,10 +197,6 @@ Your endpoint has 10 seconds to return a `2xx` status. Socket Chief tries each d
 
 One delivery can contain several events, so loop over the `events` array. `channel_vacated` and `member_removed` arrive about three seconds late, because a client that reconnects within that time cancels them.
 
-### Applications
-
-Your plan sets how many applications your team can have. [Get the team](/api/socketchief/team#get-the-team) to read the limit and how many you use.
-
 ## Send events larger than 10 KB
 
 Some Pusher server libraries check the size themselves and refuse to send a large event, whatever Socket Chief accepts:
@@ -196,14 +213,17 @@ The PHP, Node.js, Ruby, and Java libraries have no size check. Laravel broadcast
 
 ### Rejected publish requests
 
-The Pusher HTTP API returns an `error` message with one of these statuses. Sending the same request again does not help.
+The Pusher HTTP API returns an `error` message with one of these statuses. Only send the same request again after a `429`.
 
 | Status | Cause |
 |---|---|
 | `400` | Too many channels or events, or an invalid channel name |
 | `401` | The signature is wrong or more than 10 minutes old. Check your server's clock. |
-| `403` | You requested information about a channel whose type is off |
+| `403` | You requested information about a channel whose type is off, or your applications are [paused](#plan-limits) |
 | `413` | The event data is over 100 KB or the request is over 2 MB |
+| `429` | Your team sent more requests than its plan allows. Wait the number of seconds in the `Retry-After` header. |
+
+Socket Chief does not publish an event it answered with `429`. The PHP library throws an exception and does not try again, so retry the event yourself. In Laravel, set `$tries` and `$backoff` on a queued broadcast event.
 
 If one event in a batch is invalid, Socket Chief publishes none of them.
 
@@ -213,7 +233,7 @@ The client receives `pusher:subscription_error` and the connection stays open. T
 
 ### Rejected client events
 
-Socket Chief drops the event and sends the client a `pusher:error`. The connection stays open. The code is `4301` when the client sent more than 10 events in a second. Other errors have no code, only a message.
+Socket Chief drops the event and sends the client a `pusher:error`. The connection stays open. The code is `4301` when the client sent more than 10 events in a second. Other errors have no code, only a message. That includes the error a client gets while your applications are [paused](#plan-limits).
 
 ### Closed connections
 
@@ -222,6 +242,7 @@ Socket Chief drops the event and sends the client a `pusher:error`. The connecti
 | `1003` | The client sent a binary message |
 | `1009` | The client sent a message over 256 KB |
 | `4001` | The application was deleted |
+| `4004` | Your team has no [connections](#plan-limits) left in its plan, or its applications are paused |
 | `4007`, `4008` | The protocol version is not supported or missing |
 | `4009` | Your server terminated the user's connections, or the client was not [authorized in time](#authorized-connections) |
 | `4100` | The client did not keep up with its messages |
