@@ -24,24 +24,24 @@ Rijwind is a European, privacy-friendly maps API. One API key gives you:
 
 ## What's in v1
 
-Rijwind counts usage in units. Most requests cost one unit, and every endpoint uses the same monthly quota.
+Every plan has a monthly limit for map sessions and one for API requests. Maps count as map sessions, and everything else counts as API requests.
 
-| Endpoint | Cost per call |
+| Endpoint | Counts as |
 | --- | --- |
-| `GET /tiles/v1/token` | 1 unit per map session |
-| `GET /search/geocode/v1/forward` | 1 unit |
-| `GET /search/geocode/v1/autocomplete` | 0.1 unit |
-| `GET /search/geocode/v1/reverse` | 1 unit |
-| `POST /directions/v1` | 1 unit |
-| `POST /directions-matrix/v1` | sources × targets, up to 2500 units |
-| `POST /isochrone/v1` | 5 × locations × contours, up to 20 units |
-| `POST /map-matching/v1` | 1 unit |
-| `POST /optimized-route/v1` | 1 unit per location, up to 20 units |
-| `POST /elevation/v1` | 1 unit |
-| `GET /boundaries/v1`, `/lookup`, and `/{id}` | 1 unit |
-| `GET /places/v1` | 1 unit per 100 places in `limit`, up to 5 units |
-| `GET /places/v1/{id}` | 1 unit |
-| `GET /styles/v1/{style}/static/…` | 1 unit, or 2 units for `@2x` |
+| `GET /tiles/v1/token` | 1 map session |
+| `GET /search/geocode/v1/forward` | 1 API request |
+| `GET /search/geocode/v1/autocomplete` | 0.1 API request |
+| `GET /search/geocode/v1/reverse` | 1 API request |
+| `POST /directions/v1` | 1 API request |
+| `POST /directions-matrix/v1` | sources × targets, up to 2500 API requests |
+| `POST /isochrone/v1` | 5 × locations × contours, up to 20 API requests |
+| `POST /map-matching/v1` | 1 API request |
+| `POST /optimized-route/v1` | 1 API request per location, up to 20 API requests |
+| `POST /elevation/v1` | 1 API request |
+| `GET /boundaries/v1`, `/lookup`, and `/{id}` | 1 API request |
+| `GET /places/v1` | 1 API request per 100 places in `limit`, up to 5 API requests |
+| `GET /places/v1/{id}` | 1 API request |
+| `GET /styles/v1/{style}/static/…` | 1 API request, or 2 API requests for `@2x` |
 
 The [API reference](/api/mapchief) lists every parameter and response.
 
@@ -49,7 +49,7 @@ The [API reference](/api/mapchief) lists every parameter and response.
 
 - [Make your first request](/developers/mapchief) with a new account and API key.
 - [Authenticate your requests](/developers/mapchief/authentication) and limit what a key can do.
-- [Understand quotas](/developers/mapchief/quotas) and what happens when you reach your limit.
+- [Understand the limits](/developers/mapchief/quotas) and what happens when you reach one.
 - [Handle errors](/developers/mapchief/errors) and know when to retry.
 - [Connect an AI agent](/mapchief/ai) such as Claude, ChatGPT, or Cursor.
 

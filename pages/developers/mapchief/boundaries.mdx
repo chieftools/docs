@@ -11,7 +11,7 @@ import {Callout, Head} from "zudoku/components";
 
 The Boundaries API gives you countries, regions, municipalities, and neighborhoods worldwide, with their outlines as GeoJSON. Use it to find the municipality of an address, fill a list of provinces, or color areas on a map.
 
-There are three requests, and each one costs one unit:
+There are three requests, and each one counts as one API request:
 
 - [Look up a point](#find-the-areas-at-a-point) to get every area it is in.
 - [Search](#search-and-list-areas) by name, or list all areas of one kind.
@@ -99,7 +99,7 @@ A page has 20 areas, or up to 100 with `limit`. If there are more, the response 
 }
 ```
 
-Each page costs one unit. The 342 municipalities of the Netherlands are four pages of 100.
+Each page counts as one API request. The 342 municipalities of the Netherlands are four pages of 100.
 
 ## Types of areas
 
@@ -130,7 +130,7 @@ Host: api.rijwind.com
 Authorization: Bearer $API_KEY
 ```
 
-The full outline of a country can be several megabytes. Add `geometry=simplified` if you only want to draw it. An unknown ID returns `404` and costs one unit.
+The full outline of a country can be several megabytes. Add `geometry=simplified` if you only want to draw it. An unknown ID returns `404` and counts as one API request.
 
 ## Draw the areas on a map
 

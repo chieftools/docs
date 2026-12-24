@@ -31,7 +31,7 @@ The request is invalid. The code is always `bad_request`, and `message` tells yo
 - `bad request: isochrone request too large: 2 × 3 = 6 pairs exceeds the 4 cap` means you need a separate request per location or contour.
 - `bad request: invalid JSON` means the API can't parse the body, or a required field is missing.
 
-Invalid requests don't cost units.
+Invalid requests don't count toward your limits.
 
 ### 401 Unauthorized
 
@@ -42,7 +42,7 @@ The API key is missing or unknown.
 | `missing_key` | The request has no `Authorization` header and no `?key=` parameter. |
 | `invalid_key` | The key does not exist. Check that you copied all of it. |
 
-These requests don't cost units.
+These requests don't count toward your limits.
 
 ### 403 Forbidden
 
@@ -55,17 +55,17 @@ The key exists, but it can't make this request.
 | `key_revoked` | Someone revoked the key in the dashboard. |
 | `scope_denied` | The key does not have the scope for this endpoint. |
 
-These requests don't cost units.
+These requests don't count toward your limits.
 
 If a script on your server gets `origin_required` or `origin_not_allowed`, use a key from a project without allowed origins. Read more about [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys) and [scopes](/developers/mapchief/authentication#scoped-keys).
 
 ### 404 Not Found
 
-The code is `not_found`. The [boundary](/developers/mapchief/boundaries) or [place](/developers/mapchief/places) with this ID does not exist. This request costs one unit.
+The code is `not_found`. The [boundary](/developers/mapchief/boundaries) or [place](/developers/mapchief/places) with this ID does not exist. This request counts as one API request.
 
 ### 429 Too Many Requests
 
-The code is `quota_exhausted`. You used all your units, or reached your spending cap on a plan with a soft cap. Your <ExternalLink href="https://rijwind.com/dashboard">dashboard</ExternalLink> shows when your [usage resets](/developers/mapchief/quotas#when-usage-resets).
+The code is `quota_exhausted`. You used all map sessions or all API requests of this month. The two limits are separate, so other requests can still work. Your <ExternalLink href="https://rijwind.com/dashboard">dashboard</ExternalLink> shows when your [usage resets](/developers/mapchief/quotas#when-usage-resets).
 
 ### 500 Internal Server Error
 
@@ -81,7 +81,7 @@ The API may be unavailable for a moment during maintenance. Try again after a sh
 
 ## Retrying safely
 
-You can safely repeat any request. Every endpoint only reads data, so a repeated request changes nothing, but it can cost units again.
+You can safely repeat any request. Every endpoint only reads data, so a repeated request changes nothing, but it can count again.
 
 - **`502` and `503`.** Retry with a longer wait after each attempt.
 - **`429`.** Wait until your usage resets. Retrying sooner returns the same error.

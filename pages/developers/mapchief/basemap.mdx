@@ -66,7 +66,7 @@ To always use the standard map, call `new Map(options)` from `@chieftools/mapchi
 
 ## How tile billing works
 
-You pay one unit per map session, not per tile. A visitor can pan, zoom, and switch styles as much as they like within a session. A session lasts 24 hours, so a map that stays open all day costs one unit. If the visitor changes to another network, it can count once more.
+Maps count per map session, not per tile. A visitor can pan, zoom, and switch styles as much as they like within a session. A session lasts 24 hours, so a map that stays open all day counts once. If the visitor changes to another network, it can count once more.
 
 A session also covers every map the visitor opens in the same browser tab, including after a reload or on another page of your site. The SDK keeps a random session ID in the browser's session storage for this. The browser deletes it when the tab closes. To store nothing, set `config.keepSession = false`. Every page load then starts a new session.
 
@@ -114,7 +114,7 @@ You can use the basemap with your own MapLibre GL JS setup:
 2. Download a style and replace `{{TILE_URL}}` with the `url` from the response. The style loads the tiles through MapLibre's `pmtiles://` protocol.
 3. Request a new token with the same `session` before the current one expires, and use the new URL.
 
-With the same `session`, extra tokens within 24 hours are free. Without one, every token costs a unit. See the [API reference](/api/mapchief/tiles) for all parameters and response fields.
+With the same `session`, extra tokens within 24 hours are free. Without one, every token counts as a new map session. See the [API reference](/api/mapchief/tiles) for all parameters and response fields.
 
 ## Custom styling
 

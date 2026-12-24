@@ -113,7 +113,7 @@ A page has 20 places, or up to 500 with `limit`. If there are more, the response
 }
 ```
 
-A request costs one unit for every 100 places in `limit`, also when the page has fewer places. A `limit` of 100 costs one unit, and a `limit` of 500 costs five.
+A request counts as one API request for every 100 places in `limit`, also when the page has fewer places. A `limit` of 100 counts as one, and a `limit` of 500 counts as five.
 
 Get all pages in one go. We update the places about once a week, and pages can shift after an update.
 
@@ -127,7 +127,7 @@ Host: api.rijwind.com
 Authorization: Bearer $API_KEY
 ```
 
-This costs one unit. A place that no longer exists returns `404`, which also costs one unit.
+This counts as one API request. A place that no longer exists returns `404`, which also counts as one.
 
 ## Draw the places on a map
 

@@ -122,7 +122,7 @@ After connecting, give the client a specific task. For example:
 
 ## Tools
 
-| Tool | Action | Cost in units |
+| Tool | Action | API requests |
 | --- | --- | --- |
 | `geocode_forward` | Find an address or place | 1 |
 | `geocode_reverse` | Find the nearest address to a set of coordinates | 1 |
@@ -133,7 +133,7 @@ After connecting, give the client a specific task. For example:
 | `map_matching` | Match a GPS trace to the road network | 1 |
 | `optimized_route` | Find the best order to visit a list of stops | 1 per location |
 | `static_map` | Make a map image | 1, or 2 for `@2x` |
-| `show_map` | Show an interactive map in the conversation | 1 per map session |
+| `show_map` | Show an interactive map in the conversation | None, 1 map session |
 
 <span id="what-the-server-wont-do" />
 
@@ -148,10 +148,10 @@ The agent can show a map in two ways:
 - **`static_map`** returns an image. It works in every client that shows images, such as the Claude apps, Claude Code, and Cursor.
 - **`show_map`** opens an interactive map with markers, routes, and reachable areas. It works in clients that support <ExternalLink href="https://modelcontextprotocol.io/extensions/apps/overview">MCP Apps</ExternalLink>, such as the Claude apps, ChatGPT, and VS Code. Other clients get the data as text.
 
-You can pan and zoom an interactive map without extra cost. Two actions cost one unit each time you use them: switching a route between car, bike, and foot, and choosing a point to look up its address.
+You can pan and zoom an interactive map as much as you like. Two actions count as one API request each time you use them: switching a route between car, bike, and foot, and choosing a point to look up its address.
 
 ## Quotas and scopes
 
-- A tool call costs the same as the matching API request and counts toward the same [monthly quota](/developers/mapchief/quotas). On the free plan, the tools stop working when you have used all your units.
+- A tool call counts the same as the matching API request, toward the same [monthly limits](/developers/mapchief/quotas). When you reach a limit, the tools that use it stop working until your usage resets.
 - A key with [scopes](/developers/mapchief/authentication#scoped-keys) only gives the agent the matching tools. With the `geocode` scope, for example, it only sees the three geocoding tools.
 - Each connection can make up to 120 requests per minute. After that, the server returns `429` until the next minute.
