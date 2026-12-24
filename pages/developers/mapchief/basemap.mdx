@@ -238,7 +238,7 @@ The map shows buildings with their measured height and roof shape in these count
 
 3D buildings have no extra cost.
 
-Buildings are on by default in the Streets styles. In Outdoor they are off, so pass `buildings: true` to show them. Zoom in to level 14 or closer and tilt the map:
+Buildings are on by default in the Streets styles. In Outdoor they are off, so pass `buildings: true` to show them. Zoom in to level 14 or closer and tilt the map. The standard map loads buildings only once it is tilted, so a flat map uses much less data:
 
 ```ts
 import { createMap } from "@chieftools/mapchief/gl";
