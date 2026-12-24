@@ -85,6 +85,8 @@ Host: api.rijwind.com
 Authorization: Bearer $API_KEY
 ```
 
+To list the shops, stations, or other places inside an area, use the same `id` with the [Places API](/developers/mapchief/places#list-every-place-in-an-area).
+
 ### Get the next page
 
 A page has 20 areas, or up to 100 with `limit`. If there are more, the response has a number in `next`. Send it as `after`, with the same filters, until `next` is `null`.

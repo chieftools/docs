@@ -1,0 +1,178 @@
+---
+title: Places
+description: Find shops, restaurants, parcel lockers, charging stations, and other places by category or brand, around a point, inside a municipality, or in a whole country.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>Places API | Map Chief / Rijwind</title>
+</Head>
+
+The Places API gives you every place of a kind or a brand in an area, as GeoJSON. Use it for a store locator, a list of what is nearby, or a map with all parcel lockers of one carrier. To find one address or place that someone typed, use [geocoding](/developers/mapchief#3-make-a-request).
+
+A search answers two questions:
+
+- What are you looking for? Use a [category, a group, or a brand](#choose-what-to-find).
+- Where? Search [around a point](#find-places-around-a-point), [inside an area](#list-every-place-in-an-area), or in a whole country.
+
+An API key with [scopes](/developers/mapchief/authentication#scoped-keys) needs the `geocode` scope.
+
+## Find places around a point
+
+Send the coordinates and a `radius` in meters to `GET /places/v1`:
+
+```http
+GET /places/v1?category=supermarket&lat=52.0907&lon=5.1214&radius=1500 HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+```
+
+The nearest place comes first. This is one of the places in the response:
+
+```json
+{
+  "type": "Feature",
+  "id": "n5885744982",
+  "geometry": { "type": "Point", "coordinates": [5.117597, 52.093356] },
+  "properties": {
+    "name": "Albert Heijn",
+    "category": "supermarket",
+    "categories": ["supermarket"],
+    "brand": "Albert Heijn",
+    "country": "NL",
+    "regionCode": "NL-UT",
+    "address": {
+      "street": "Potterstraat",
+      "houseNumber": "1",
+      "postcode": "3512TA",
+      "city": "Utrecht"
+    },
+    "openingHours": "Su 10:00-23:58; Mo-Sa 07:30-23:58",
+    "phone": "+31 30 307 4315",
+    "website": "https://www.ah.nl/winkel/2204",
+    "wheelchair": "yes",
+    "distance": 393.3
+  }
+}
+```
+
+`distance` is in meters, in a straight line. Without a `radius`, you get the places within 1,000 meters. The maximum is 50,000.
+
+<Callout type="note" title="Some details can be missing">
+  A detail that nobody has added is left out, so check for it before you use it. Even `name` can be missing, for example for a charging station.
+</Callout>
+
+## Choose what to find
+
+Use at least one of these filters:
+
+- **`category`** is a kind of place, such as `supermarket` or `parcel_locker`. Separate up to 10 with commas.
+- **`group`** is every category of a group, such as `food` or `health`. You can't combine it with `category`.
+- **`brand`** is the full name of a brand, or of the company that runs the place. Capitals and accents don't matter.
+
+You can combine a brand with a category. `brand=DHL&category=parcel_locker` finds the parcel lockers of DHL, but not its offices.
+
+### Get the list of categories
+
+This request returns every category with its group. It is free.
+
+```http
+GET /places/v1/categories HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+```
+
+## List every place in an area
+
+A search can cover one of these areas:
+
+- **A country**, by its code of two letters: `country=NL`.
+- **A region, municipality, or neighborhood**: use the `id` of a [boundary](/developers/mapchief/boundaries) as `within`.
+- **A box**, such as the visible part of a map: `bbox=4.88,52.36,4.92,52.38`. The order is west, south, east, north, and a box is at most 2 degrees wide and high.
+
+This request finds the supermarkets in the municipality of Amsterdam:
+
+```http
+GET /places/v1?category=supermarket&within=bfb37070-17e8-45c8-bbe0-4b3b5de8207e&limit=500 HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+```
+
+Without an area, the search is worldwide.
+
+### Get the next page
+
+A page has 20 places, or up to 500 with `limit`. If there are more, the response has a number in `next`. Send it as `after`, with the same filters, until `next` is `null`. Then you have every place.
+
+```json
+{
+  "type": "FeatureCollection",
+  "features": [],
+  "next": 471412
+}
+```
+
+A request costs one unit for every 100 places in `limit`, also when the page has fewer places. A `limit` of 100 costs one unit, and a `limit` of 500 costs five.
+
+Get all pages in one go. We update the places about once a week, and pages can shift after an update.
+
+## Get one place
+
+Request a place by its `id` to show its details later, for example after someone picked it from a list:
+
+```http
+GET /places/v1/n5885744982 HTTP/1.1
+Host: api.rijwind.com
+Authorization: Bearer $API_KEY
+```
+
+This costs one unit. A place that no longer exists returns `404`, which also costs one unit.
+
+## Draw the places on a map
+
+This example gets every parcel locker in the Netherlands and draws them on a [map](/developers/mapchief#show-a-map) you already have:
+
+```js
+async function allPlaces(params) {
+  const features = [];
+  let after = 0;
+  do {
+    const query = new URLSearchParams({ ...params, limit: 500, after });
+    const res = await fetch(`https://api.rijwind.com/places/v1?${query}`, {
+      headers: { Authorization: `Bearer ${API_KEY}` },
+    });
+    const page = await res.json();
+    if (!res.ok) throw new Error(page.message);
+    features.push(...page.features);
+    after = page.next;
+  } while (after !== null);
+  return { type: "FeatureCollection", features };
+}
+
+const lockers = await allPlaces({ category: "parcel_locker", country: "NL" });
+
+map.addSource("lockers", { type: "geojson", data: lockers });
+map.addLayer({
+  id: "lockers",
+  type: "circle",
+  source: "lockers",
+  paint: { "circle-color": "#2563eb", "circle-radius": 5 },
+});
+```
+
+If many people see the same list, get it once on your server and store it, instead of requesting it for every visitor.
+
+## Read the opening hours
+
+`openingHours` is text in the format that OpenStreetMap uses, such as `Mo-Fr 09:00-18:00; Sa 10:00-17:00`. Libraries for this format can tell you if a place is open now. The hours are in the local time of the place.
+
+## Names in other languages
+
+Names are in the local language. Add `lang`, such as `lang=en`, for another one. A place without a name in that language keeps its local name.
+
+## Store the data
+
+You can store the places in your own database. A place normally keeps its `id` between updates.
+
+The data is open, and its license asks you to credit the source. The <ExternalLink href="https://rijwind.com/credits">credits page</ExternalLink> has the details. How complete it is differs per region, and a shop that closed recently can still be in the list.

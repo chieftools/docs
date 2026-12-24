@@ -26,6 +26,8 @@ Every plan includes a number of units per month. Most requests cost one unit, an
 | `POST /optimized-route/v1` | 1 unit per location | At most 20 units. |
 | `POST /elevation/v1` | 1 unit | [Elevation](/developers/mapchief/elevation) for points or along a route. |
 | `GET /boundaries/v1`, `/lookup`, and `/{id}` | 1 unit | [Boundaries](/developers/mapchief/boundaries) at a point, one area, or a page of up to 100 areas. |
+| `GET /places/v1` | 1 unit per 100 places in `limit` | A list of [places](/developers/mapchief/places). At most 5 units. |
+| `GET /places/v1/{id}` | 1 unit | One place. The list of categories is free. |
 | `GET /styles/v1/{style}/static/…` | 1 unit | A [static map image](/developers/mapchief/static-maps). A High-DPI image (`@2x`) costs 2 units. |
 
 The dashboard rounds your usage to whole units.
@@ -61,6 +63,7 @@ Some endpoints limit the size of a single request. These limits are the same on 
 | `/map-matching/v1` | At most 100 points in `shape`. Use `encodedPolyline` for a longer trace. |
 | `/optimized-route/v1` | From 2 to 20 locations |
 | `/boundaries/v1` | At most 100 areas per page. Use `after` for the next page. |
+| `/places/v1` | At most 500 places per page, 10 categories, a radius of 50 km, and a box of 2 degrees. Use `after` for the next page. |
 | `/elevation/v1` | At most 512 points. Use `encodedPolyline` for a longer route. |
 
 Split a larger job into several requests.

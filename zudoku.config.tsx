@@ -1018,6 +1018,11 @@ const config: ZudokuConfig = {
                                     label: 'Boundaries',
                                 },
                                 {
+                                    type: 'doc',
+                                    file: '/developers/mapchief/places',
+                                    label: 'Places',
+                                },
+                                {
                                     type: 'link',
                                     label: 'REST API reference',
                                     to: '/api/mapchief',
