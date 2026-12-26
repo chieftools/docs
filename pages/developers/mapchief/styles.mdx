@@ -85,13 +85,13 @@ The style URLs are `https://rijwind.com/styles/satellite.json` and `https://rijw
 
 ## In 3D
 
-`createMap()` draws every style above as a 3D map with terrain, buildings, trees, and shadows. Tilt the map to see it. Browsers without WebGPU show the standard map. The style names and costs are the same.
+`createMap()` draws every style above as a 3D map with terrain, buildings, trees, and shadows. Satellite and Hybrid only show buildings when you ask for them. Tilt the map to see it. Browsers without WebGPU show the standard map. The style names and costs are the same.
 
 ```ts
 const { map } = await createMap({ container: "map", style: MapStyle.OUTDOOR, pitch: 60 });
 ```
 
-See [3D maps](/developers/mapchief/3d-maps) for supported browsers and features.
+See [3D maps](/developers/mapchief/3d-maps) for supported browsers, and to [switch parts of the map on or off](/developers/mapchief/3d-maps#switch-parts-on-or-off).
 
 ## Custom styling
 

@@ -185,7 +185,7 @@ The named fields that the example uses, such as `satelliteUrl` and `satelliteNlU
 
 ## Terrain and hillshade
 
-The map can show mountains in 3D and shade them for relief. Terrain has no extra cost. The 3D map always shows relief when you tilt it:
+The map can show mountains in 3D and shade them for relief. Terrain has no extra cost. The 3D map shows relief when you tilt it:
 
 ```ts
 import { createMap } from "@chieftools/mapchief/gl";
@@ -196,11 +196,11 @@ const { map } = await createMap({
   center: [6.87, 45.92], // somewhere with relief
   zoom: 12,
   pitch: 60,
-  terrain: true, // shaded relief on the standard map
+  terrain3D: true, // the default on the 3D map
 });
 ```
 
-On the standard map, `terrain: true` adds shaded relief. Call `map.setTerrain3D(true)` to raise the terrain, and `map.setTerrain3D(false)` to flatten it. Only the standard map has this method, so check that `renderer` is `"maplibre"` first.
+Browsers without WebGPU only show terrain in 3D when you set `terrain3D` yourself. Call `map.setTerrain3D(false)` to flatten the map later, and `map.setTerrain3D(true, 1.5)` to make mountains 1.5 times higher. Set `terrain: true` for shaded relief on a flat map.
 
 To get the heights themselves, use the [Elevation API](/developers/mapchief/elevation).
 
@@ -238,7 +238,7 @@ The 3D map and the standard map show buildings with their measured height and ro
 
 3D buildings have no extra cost.
 
-Buildings are on by default in the Streets styles. In Outdoor they are off, so pass `buildings: true` to show them. Zoom in to level 14 or closer and tilt the map. The standard map loads buildings only once it is tilted, so a flat map uses much less data:
+Buildings are on by default in the Streets styles, and off in Satellite and Hybrid. In Outdoor, only the 3D map shows them by default. Pass `buildings: true` to show them on both maps and in every style. Zoom in to level 14 or closer and tilt the map. The standard map loads buildings only once it is tilted, so a flat map uses much less data:
 
 ```ts
 import { createMap } from "@chieftools/mapchief/gl";
@@ -259,7 +259,7 @@ map.setBuildings(false);
 map.setBuildings(true);
 ```
 
-`setBuildings(false)` also hides the trees on the 3D map. On the standard map, use `setBuildings({ color: "#334155" })` to change the color of the buildings.
+`setBuildings(false)` also hides the trees on the 3D map. The 3D map can also show buildings [with windows, doors, and roofs](/developers/mapchief/3d-maps#buildings). On the standard map, use `setBuildings({ color: "#334155" })` to change the color of the buildings.
 
 Keep the credit for the building data visible. Every source is listed in the <ExternalLink href="https://rijwind.com/credits">data credits</ExternalLink> per country.
 

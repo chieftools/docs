@@ -66,7 +66,7 @@ You get the standard map when:
 
 - The browser has no WebGPU, or the 3D map can't start.
 - `style` is your own style URL or object. Only the [Rijwind styles](/developers/mapchief/styles) have a 3D version.
-- You use `hash`, `maxBounds`, `minPitch`, `maxPitch`, `transformRequest`, or a `projection` other than Mercator.
+- You use `hash`, `maxBounds`, `transformRequest`, or a `projection` other than Mercator.
 - You set `engine: "maplibre"`.
 
 ### Choosing explicitly
@@ -123,22 +123,79 @@ Without these rules, visitors get the standard map.
 | `engine` | `"auto"` | [Choose the map](#choosing-explicitly) yourself with `"maplibre"` or `"rijwind-gl"`. |
 | `onFallback` | None | Function that receives the new map and the reason after a [late fallback](#late-fallback). |
 | `fov` | `36.87` | Vertical [field of view](#field-of-view) in degrees, from 0.1 to 150. Works on both maps. |
-| `lightPreset` | Depends on the style | Show the map at `"dawn"`, `"day"`, `"dusk"`, or `"night"`. See [Light presets](#light-presets). |
-| `cameraCollision` | `true` | Set to `false` to [keep the camera where you put it](#keeping-the-camera-clear). |
-| `streetDetail` | `true` | Set to `false` to hide [street detail](#street-detail). |
+| `cameraCollision` | `true` | Set to `false` to [keep the camera where you put it](#keeping-the-camera-clear). Has no effect on the standard map. |
 | `engineUrl` | None | Load the 3D map from your own URL instead of the package. Most websites don't need this. Your lockfile doesn't check that copy. |
 
-`lightPreset`, `cameraCollision`, and `streetDetail` have no effect on the standard map.
+You can also [switch each part of the map on or off](#switch-parts-on-or-off), or [change the light](#light-presets).
 
 The 3D map supports these standard options:
 
-- **Rijwind.** `apiKey`, `style`, `language`, and `buildings`. Set `buildings` to `false` to hide buildings and trees.
-- **Camera.** `center`, `zoom`, `bearing`, `pitch`, `bounds`, `fitBoundsOptions`, `minZoom`, and `maxZoom`.
+- **Rijwind.** `apiKey`, `tokenUrl`, `style`, `language`, `buildings`, `terrain`, and `contours`.
+- **Camera.** `center`, `zoom`, `bearing`, `pitch`, `bounds`, `fitBoundsOptions`, `minZoom`, `maxZoom`, `minPitch`, and `maxPitch`.
 - **Gestures.** `interactive`, `dragPan`, `scrollZoom`, `dragRotate`, `pitchWithRotate`, `touchZoomRotate`, `touchPitch`, `doubleClickZoom`, and `cooperativeGestures`.
 - **Interface.** `attributionControl` and `locale`.
 - **Text.** `localIdeographFontFamily`, the font on the visitor's device for Chinese, Japanese, and Korean text.
 
-The 3D map ignores `terrain` and `contours`. It always shows relief, and the Outdoor style includes contour lines.
+## Switch parts on or off
+
+Each part of the 3D map has a default that suits the style. Change it when you create the map, or later with a method. This works on every style:
+
+```ts
+const { map } = await createMap({
+  container: "map",
+  style: MapStyle.HYBRID,
+  center: [4.8926, 52.3731],
+  zoom: 16,
+  pitch: 60,
+  buildings: "textured",
+  terrain3D: { exaggeration: 1.5 },
+  shadows: false,
+});
+
+map.setBuildings(false);
+```
+
+| Option | Default | Description | Method |
+| --- | --- | --- | --- |
+| `buildings` | Plain, and none on Satellite and Hybrid | `false`, `true`, `"plain"`, or `"textured"`. See [Buildings](#buildings). | `setBuildings` |
+| `trees` | Same as `buildings` | Trees in parks and along streets. Satellite and Hybrid have none. | `setTrees` |
+| `terrain3D` | `true` | Mountains and valleys in 3D. Use `{ exaggeration: 1.5 }` to make them higher, up to 10 times. | `setTerrain3D` |
+| `terrain` | Only on Outdoor | Shaded relief when `terrain3D` is `false`. | None |
+| `contours` | Only on Outdoor | Contour lines. Satellite and Hybrid have none. | `setOption("contours", true)` |
+| `shadows` | `true` | Shadows of buildings, trees, and mountains. | `setShadows` |
+| `ambientOcclusion` | `true` | Soft shading where walls, trees, and the ground meet. Phones never show it. | `setAmbientOcclusion` |
+| `streetDetail` | `true` | [Street detail](#street-detail) close up. | `setStreetDetail` |
+| `minPitch`, `maxPitch` | `0`, `85` | How far visitors can tilt the map, in degrees. | `setMinPitch`, `setMaxPitch` |
+| `lightPreset` | Depends on the style | The [light](#light-presets). | `setLightPreset` |
+| `flat` | `false` | Show a [2D map](#a-2d-map). | None |
+
+The map doesn't load or keep what you switch off, so it uses less data and memory. Your own layers and markers stay when you use one of the methods, and your choices stay when you change the style.
+
+The standard map takes the same options and has the same methods, except `setOption`. It uses `buildings`, `terrain`, `contours`, `flat`, and the pitch limits, and only shows terrain in 3D when you set `terrain3D`. It ignores the other options, because it doesn't have those parts.
+
+### Buildings
+
+`"plain"` shows buildings in one color, so your own data stands out. `"textured"` adds windows, doors, and wall materials. On Satellite and Hybrid, the roofs also show the aerial photo.
+
+`true` picks the look that suits the style, which is textured on Satellite and Hybrid and plain on the others. Satellite and Hybrid only show buildings when you ask for them.
+
+The walls are an estimate from the size and shape of each building, not a photo of it. Buildings are available in [these countries](/developers/mapchief/basemap#3d-buildings).
+
+### A 2D map
+
+Set `flat` to `true` for a map without buildings, trees, terrain, shadows, street detail, or tilt. Options that you set next to it still apply, so `flat: true, maxPitch: 60` gives you a flat map that visitors can tilt.
+
+```ts
+const { map } = await createMap({ container: "map", flat: true });
+```
+
+To let visitors switch between 2D and 3D, use the methods:
+
+```ts
+function show3D(on: boolean) {
+  map.setBuildings(on).setTerrain3D(on).setMaxPitch(on ? null : 0);
+}
+```
 
 ## Styles
 
@@ -171,9 +228,43 @@ if (renderer === "rijwind-gl") {
 }
 ```
 
-Changing the light keeps your layers and their colors. The next `setStyle` goes back to the light of the new style, unless you pass one: `map.setStyle("satellite", { lightPreset: "dusk" })`.
+Changing the light keeps your layers and their colors, and sends a `lightpreset` event. The next `setStyle` goes back to the light of the new style, unless you pass one: `map.setStyle("satellite", { lightPreset: "dusk" })`.
 
 Code for Mapbox Standard also works: `map.setConfigProperty("basemap", "lightPreset", "dusk")`.
+
+The standard map has no light presets.
+
+### Automatic light
+
+The light can also change by itself:
+
+| `lightPreset` | Light |
+| --- | --- |
+| `"auto"` | Follows the sun at the center of the map. It changes with the time of day, and when a visitor moves the map to another part of the world. |
+| `"system"` | Night when the visitor's device uses dark mode, and day when it doesn't. |
+
+```ts
+const { map } = await createMap({ container: "map", lightPreset: "auto" });
+
+map.on("lightpreset", (e) => {
+  console.log(e.lightPreset); // "dawn", "day", "dusk", or "night"
+});
+```
+
+Automatic light stays on when you change the style, until you set one of the four presets. Dark and Black always stay at night. On the 3D map, `map.getLightPreset()` returns the light it shows now, and `map.getLightMode()` returns `"auto"`, `"system"`, or `"fixed"`.
+
+To combine the two, or to use the sun at another place, call `setLightPreset` yourself:
+
+```ts
+import { sunLightPreset } from "@chieftools/mapchief/gl";
+
+// Night for visitors who use dark mode, the sun for everyone else
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+map.setLightPreset(dark ? "night" : "auto");
+
+// The light in Amsterdam, wherever the map is
+map.setLightPreset(sunLightPreset([4.9, 52.37]));
+```
 
 ## Street detail
 
@@ -296,7 +387,7 @@ The 3D map sends these events:
 - **Pointer.** `click`, `dblclick`, `contextmenu`, `mousedown`, `mouseup`, `mousemove`, and `mouseout`.
 - **Camera.** `dragstart`, `drag`, `dragend`, `movestart`, `move`, `moveend`, `zoom`, `rotate`, and `pitch`.
 - **Lifecycle.** `load`, `style.load`, `styledata`, `sourcedata`, `data`, `idle`, `error`, and `remove`.
-- **Only on the 3D map.** `recover` after the graphics device comes back, and `interact` when a visitor touches the map.
+- **Only on the 3D map.** `recover` after the graphics device comes back, `interact` when a visitor touches the map, and `lightpreset` when the [light](#light-presets) changes.
 
 `load` fires once, and `style.load` fires again after every `setStyle`. For events on a layer, use the pointer events or `mouseenter` and `mouseleave`. They include the matching features as `e.features`.
 
@@ -304,8 +395,8 @@ The 3D map sends these events:
 
 - **Markers.** Use `new map.Marker()`. MapLibre's own `Marker` class doesn't work on the 3D map, but its `Popup` class does.
 - **Styles.** `setStyle` accepts a `MapStyle` or the name of a Rijwind style, not your own style.
-- **Terrain.** `setTerrain3D` only exists on the standard map. The 3D map always has terrain.
-- **Buildings.** `setBuildings(false)` also hides the trees. The `color` option only works on the standard map.
+- **Terrain.** Without a second argument, `setTerrain3D(true)` shows the real height on the 3D map and 1.2 times the real height on the standard map.
+- **Buildings.** `setBuildings(false)` also hides the trees, unless you set `trees` yourself. The `color` option only works on the standard map.
 - **Custom layers.** They draw with WebGPU, and `render(pass, args)` receives a WebGPU render pass. Custom layers for WebGL don't work.
 - **Fonts.** Text in a font that Rijwind doesn't host uses the regular font of the basemap.
 - **World copies.** The world appears once when you zoom out, without copies next to it.
