@@ -11,7 +11,7 @@ import {Callout, Head} from "zudoku/components";
 
 Socket Chief works with Pusher client and server libraries and supports the same channel types as Pusher Channels. Most limits are the same too. Two are higher:
 
-- An event can carry 100 KB of data, where Pusher documents 10 KB.
+- An event can carry 512 KB of data, where Pusher documents 10 KB.
 - A presence channel can have 500 members, where Pusher documents 100.
 
 Socket Chief has no fallback for networks that block WebSockets. See the [differences from Pusher](#differences-from-pusher).
@@ -61,7 +61,7 @@ Every new event from your server replaces the remembered one and starts the 30 m
 
 Your server library encrypts the event data and the client library decrypts it. Socket Chief never receives the key, so it cannot read the data. Channel names and event names are not encrypted.
 
-Encryption makes the data about a third larger. To stay within the 100 KB limit, keep the original data under 75 KB. Follow Pusher's <ExternalLink href="https://pusher.com/docs/channels/using_channels/encrypted-channels/">encrypted channels guide</ExternalLink> to set up the key and check that your library supports them.
+Encryption makes the data about a third larger. To stay within the 512 KB limit, keep the original data under 380 KB. Follow Pusher's <ExternalLink href="https://pusher.com/docs/channels/using_channels/encrypted-channels/">encrypted channels guide</ExternalLink> to set up the key and check that your library supports them.
 
 ### Events to a user
 
@@ -113,6 +113,7 @@ All applications of your team share the limits of your plan. [Get the team](/api
 | Connections | Clients connected at the same time |
 | Traffic | Data sent to clients in a calendar month, in UTC. An event that goes to 100 clients counts 100 times. 1 GB is 1,000,000,000 bytes. |
 | API requests | Requests to the Pusher HTTP API, per second and per minute. A batch is one request. |
+| Published data | The size of your API requests together, per minute. You can publish 5 KB for each request your plan allows per minute, and always at least 10 MB. |
 | Applications | Applications in your team |
 
 There is no limit on the number of messages. The number of messages shown with a plan is an estimate based on its traffic.
@@ -127,7 +128,7 @@ These limits apply when your server publishes through the Pusher HTTP API.
 
 | Limit | Socket Chief | Pusher Channels |
 |---|---|---|
-| Data per event | 100 KB | 10 KB |
+| Data per event | 512 KB | 10 KB |
 | Channels per event | 100 | 100 |
 | Events per batch | 10, each to one channel | 10, each to one channel |
 | Request size | 2 MB | Not documented |
@@ -135,7 +136,11 @@ These limits apply when your server publishes through the Pusher HTTP API.
 
 Your plan sets how many [requests](#plan-limits) your server can send. When you publish many events at once, send them in batches to use fewer requests.
 
-To send data that does not fit in one event, publish an ID and let clients fetch the rest from your server.
+Keep most events under 5 KB. Large events are for the occasional update that needs the room, because they use up your [published data](#plan-limits) and every client downloads them in full. On a plan with 10,000 requests per minute you can publish about 50 MB per minute, which is 10,000 events of 5 KB or 100 events of 500 KB.
+
+When your events are often large, publish an ID and let clients fetch the rest from your server.
+
+Socket Chief also refuses new events for a moment when your team sends its clients more than about 20 MB per second. An event of 500 KB to 100 clients is 50 MB.
 
 ### Events from clients
 
@@ -203,11 +208,11 @@ Some Pusher server libraries check the size themselves and refuse to send a larg
 
 | Library | What to do |
 |---|---|
-| Go | Set `OverrideMaxMessagePayloadKB` to `100` on the client. The default is 10 KB. |
-| .NET | Leave `BatchEventDataSizeLimit` unset, or set it to `102400`. |
+| Go | Set `OverrideMaxMessagePayloadKB` to `512` on the client. The default is 10 KB. |
+| .NET | Leave `BatchEventDataSizeLimit` unset, or set it to `524288`. |
 | Python | Keep events under about 30 KB, or 10 KB in a batch. The library has no setting to raise this. |
 
-The PHP, Node.js, Ruby, and Java libraries have no size check. Laravel broadcasting uses the PHP library. When an event is over 100 KB, the Ruby library reports `Payload Too Large > 10KB`, although the limit that applied was 100 KB.
+The PHP, Node.js, Ruby, and Java libraries have no size check. Laravel broadcasting uses the PHP library. When an event is over 512 KB, the Ruby library reports `Payload Too Large > 10KB`, although the limit that applied was 512 KB.
 
 ## When you exceed a limit
 
@@ -220,8 +225,8 @@ The Pusher HTTP API returns an `error` message with one of these statuses. Only 
 | `400` | Too many channels or events, or an invalid channel name |
 | `401` | The signature is wrong or more than 10 minutes old. Check your server's clock. |
 | `403` | You requested information about a channel whose type is off, or your applications are [paused](#plan-limits) |
-| `413` | The event data is over 100 KB or the request is over 2 MB |
-| `429` | Your team sent more requests than its plan allows. Wait the number of seconds in the `Retry-After` header. |
+| `413` | The event data is over 512 KB or the request is over 2 MB |
+| `429` | Your team sent more requests or [published more data](#plan-limits) than its plan allows, or sent its clients too much data at once. Wait the number of seconds in the `Retry-After` header. |
 
 Socket Chief does not publish an event it answered with `429`. The PHP library throws an exception and does not try again, so retry the event yourself. In Laravel, set `$tries` and `$backoff` on a queued broadcast event.
 
