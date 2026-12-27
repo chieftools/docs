@@ -21,7 +21,7 @@ Each endpoint in the [REST API reference](/api/serverchief) lists its required s
 |---|---|
 | `serverchief` | Every user-facing Server Chief API operation |
 | `serverchief:read` | Every resource read operation |
-| `serverchief:write` | Every resource write and read operation |
+| `serverchief:write` | Every resource write and read operation, except reboots, package updates, and changes to maintenance schedules |
 
 ### Servers
 
@@ -29,6 +29,9 @@ Each endpoint in the [REST API reference](/api/serverchief) lists its required s
 |---|---|
 | `serverchief:servers:read` | List and retrieve servers and their inventory: packages, software, sites, certificates, package sources, vulnerabilities, metrics, install commands, and agent releases |
 | `serverchief:servers:write` | Create, update, and delete servers, refresh their inventory, update their agent, set their tags, and create or revoke install commands; also grants server reads |
+| `serverchief:servers:control` | Reboot servers, install their package updates, and manage maintenance schedules |
+
+Neither `serverchief:servers:write` nor `serverchief:write` includes `serverchief:servers:control`, and it does not grant server reads. Request it separately, together with `serverchief:servers:read` to follow the commands it starts. Someone with root access to a server can turn reboots and updates off there, and a token cannot turn them on again.
 
 ### Tags
 
@@ -56,7 +59,7 @@ Setting the tags of a server needs `serverchief:servers:write`. The tags scopes 
 Signing secrets are only returned when an endpoint is created or its secret is rotated, so a read token cannot sign requests.
 
 <Callout type="info">
-Scopes are hierarchical. A resource write scope includes the matching read scope. `serverchief:read` grants every resource read scope, `serverchief:write` grants every resource write and read scope, and `serverchief` grants everything. A resource scope does not grant access to unrelated resources.
+Scopes are hierarchical. A resource write scope includes the matching read scope. `serverchief:read` grants every resource read scope, `serverchief:write` grants every resource write and read scope but not `serverchief:servers:control`, and `serverchief` grants everything. A resource scope does not grant access to unrelated resources.
 </Callout>
 
 ## Example token configurations

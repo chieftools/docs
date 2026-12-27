@@ -39,13 +39,9 @@ Look for MCP or integrations in your client's settings, then:
 2. Add a remote MCP server with the URL above.
 3. Sign in with your Chief account.
 4. Under **Select a team**, choose the team the agent may use, or **All my teams**.
-5. Review the requested scopes and select **Authorize**.
+5. Review the requested permissions, clear any you do not want to give, and select **Authorize**.
 
 FlowGuard asks for read access when you first connect. The agent can then search logs and inspect rules, actions, servers, and IP lists, but it cannot change anything.
-
-<Callout type="caution" title="Review the requested access">
-  The authorization screen presents all requested scopes as one set. You must approve the full set or cancel the connection.
-</Callout>
 
 ### Choose one team or all your teams
 
@@ -128,7 +124,7 @@ The agent cannot delete rules or actions, add, change, or remove servers, or edi
 
 ## Allow rule and action changes
 
-When you ask the agent to create, update, or disable a rule or action, it needs `flowguard:rules:write` or `flowguard:actions:write`. Some clients ask you to approve the extra scope when the agent first needs it. If yours does not, reconnect the client and approve the write scopes.
+When you ask the agent to create, update, or disable a rule or action, it needs `flowguard:rules:write` or `flowguard:actions:write`. See [Change permissions](#change-permissions) for how to approve it.
 
 <Callout type="caution" title="Rule changes reach your proxies">
   FlowGuard sends saved rule changes to your team's proxies, where they affect live traffic. Updating an action changes every rule that uses it.
@@ -145,7 +141,7 @@ After the change, ask the agent to read the rule again and check the proxies' co
 
 ## Allow proxy upgrades
 
-FlowGuard upgrades proxies to new releases automatically, in batches. Ask the agent to upgrade a proxy when you want the newest release on it right away. It needs `flowguard:servers:write` for `upgrade-server`, which your client may ask you to approve, or you can reconnect and approve it.
+FlowGuard upgrades proxies to new releases automatically, in batches. Ask the agent to upgrade a proxy when you want the newest release on it right away. It needs `flowguard:servers:write` for `upgrade-server`, which you [approve the same way](#change-permissions).
 
 The agent can only upgrade a proxy that you can also upgrade from the dashboard: the server's **Allow upgrades** setting is on, the proxy is online, and its version supports remote upgrades. The agent should check this with `list-servers` and compare the version with `list-proxy-releases` first.
 
@@ -159,7 +155,15 @@ The upgrade finishes when the server reports the new version. If it does not rep
 
 ### Change permissions
 
-Start with read access. Approve write scopes only when you want the agent to change rules or actions or upgrade proxies, and reconnect without them when it no longer needs that access.
+Start with read access and add a permission when the agent needs it. This is also called step-up authorization.
+
+1. Ask the agent for the change, such as "Disable the rule that blocks our uptime checks".
+2. When your client asks for more access, open the authorization screen. Depending on the client, you get a button in the conversation or need to authenticate again from its MCP settings.
+3. Under **Select a team**, choose the same team as before. The screen may preselect a different one.
+4. Select the new permission and keep the ones the agent still needs. Point at a permission to see its scope.
+5. Select **Authorize**, then ask the agent to try again if it does not continue by itself.
+
+To take access away, reconnect the client and clear the permissions it no longer needs.
 
 See [FlowGuard API scopes](/developers/flowguard/scopes) for the full scope hierarchy.
 
@@ -175,7 +179,17 @@ Confirm that the client supports remote MCP servers and browser-based authorizat
 
 ### Why does a tool report insufficient scope?
 
-The connection does not have the tool's required scope. Compare the tool with the tables above, then approve the additional scope when your client asks, or reconnect the client and approve it.
+The connection does not have the tool's required scope. Compare the tool with the tables above, then [approve the extra permission](#change-permissions).
+
+### Why is the permission still missing after I reconnect?
+
+Some clients request only the permissions they already had when you reconnect. Check whether the authorization screen lists the new permission.
+
+If it is listed, select it and choose the right team before you select **Authorize**.
+
+If it is not listed, the client did not request it and you cannot add it on that screen. Ask the agent to try the change again, then authenticate again when the client asks or from its MCP settings.
+
+If the client still does not request it, update the client or use one that supports MCP step-up authorization. You can also make the change in FlowGuard yourself.
 
 ### Why can't the agent find any logs?
 
@@ -199,4 +213,4 @@ Ask the agent to check the proxies' configuration status with `list-servers`. Al
 
 ### Why does the authorization screen request unexpected access?
 
-Cancel the connection and review which tools or integration the client is trying to enable. FlowGuard approves or rejects the requested scopes as one set.
+Clear the permissions you do not want to give. If you do not recognize the request, select **Cancel** and review which tools or integration the client is trying to enable.

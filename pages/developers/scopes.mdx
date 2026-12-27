@@ -67,6 +67,8 @@ The authorization screen may let a user decline optional app permissions. After 
 
 If a required scope is missing, disable the affected feature or send the user through authorization again with a clear explanation. Do not keep retrying a request that returns `403 Forbidden` with the same token.
 
+Chief Tools MCP servers support step-up authorization. When a tool needs a scope the token does not have, the server returns `403 Forbidden` with an `insufficient_scope` error in the `WWW-Authenticate` header. Send the user through authorization with every scope in the header's `scope` value, then retry the call with the new token. The value includes the scopes the token already has, so the user keeps their current access.
+
 The shared OAuth scopes have protocol-level effects:
 
 - `openid` asks Account Chief to perform OpenID Connect authentication and return an ID token.

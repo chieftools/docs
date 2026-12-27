@@ -9,7 +9,7 @@ import {Callout, Head} from "zudoku/components";
   <title>Connect an AI agent | Server Chief</title>
 </Head>
 
-Use this guide to connect an MCP-compatible AI client to Server Chief so it can search your servers, check their updates, vulnerabilities, certificates, and metrics, and manage tags, alert rules, and new servers for one team or all your teams.
+Use this guide to connect an MCP-compatible AI client to Server Chief so it can search your servers, check their updates, vulnerabilities, certificates, and metrics, manage tags, alert rules, and new servers, and reboot or update servers for one team or all your teams.
 
 ## Choose your task
 
@@ -18,6 +18,7 @@ Use this guide to connect an MCP-compatible AI client to Server Chief so it can 
 - [Try a request](#what-happens-next)
 - [Review the available tools](#available-tools)
 - [Let the agent make changes](#allow-changes)
+- [Let the agent reboot servers and install updates](#allow-reboots-and-updates)
 - [Fix a connection or permission problem](#troubleshooting)
 
 ## Connect an AI client
@@ -38,13 +39,9 @@ Look for MCP or integrations in your client's settings, then:
 2. Add a remote MCP server with the URL above.
 3. Sign in with your Chief account.
 4. Under **Select a team**, choose the team the agent may use, or **All my teams**.
-5. Review the requested scopes and select **Authorize**.
+5. Review the requested permissions, clear any you do not want to give, and select **Authorize**.
 
 Server Chief asks for read access to servers, tags, and alerts when you first connect. The agent can then search your inventory and read vulnerabilities, certificates, metrics, and alerts, but it cannot change anything.
-
-<Callout type="caution" title="Review the requested access">
-  The authorization screen presents all requested scopes as one set. You must approve the full set or cancel the connection.
-</Callout>
 
 ### Choose one team or all your teams
 
@@ -90,12 +87,16 @@ Your client may list every tool, but each tool only works when the connection ha
 
 | Tool | Action | Required scope |
 |---|---|---|
+| `get-overview` | Show how the team's servers are doing and what needs attention first, like the dashboard | `serverchief:servers:read` |
 | `list-servers` | Search servers with the dashboard's search language | `serverchief:servers:read` |
 | `get-server` | Retrieve one server | `serverchief:servers:read` |
 | `get-server-inventory` | Read the system, hardware, network, resolver, cloud, or update details an agent reported | `serverchief:servers:read` |
 | `list-server-changes` | List the change history of a server | `serverchief:servers:read` |
+| `list-history` | List inventory changes, vulnerabilities, agent updates, and commands across all servers | `serverchief:servers:read` |
 | `list-server-packages` | List the packages of a server and their pending updates | `serverchief:servers:read` |
 | `search-packages` | Find a package version across all servers | `serverchief:servers:read` |
+| `get-server-package-changelog` | Show what the pending update of a package on a server changes | `serverchief:servers:read` |
+| `get-package-changelog` | Show the changelog of a package version on your servers | `serverchief:servers:read` |
 | `list-server-repositories` | List the package repositories of a server and their issues | `serverchief:servers:read` |
 | `update-server` | Rename a server, change its tags or metadata, or override its location | `serverchief:servers:write` |
 | `refresh-server-inventory` | Ask the agent of a server to report its inventory now | `serverchief:servers:write` |
@@ -129,6 +130,8 @@ Your client may list every tool, but each tool only works when the connection ha
 |---|---|---|
 | `get-server-metrics` | Read the current CPU, memory, disk, network, and other metrics of a server | `serverchief:servers:read` |
 | `get-server-metric-series` | Read how up to 10 metrics of a server changed over a range from 1 hour to 1 year | `serverchief:servers:read` |
+| `get-metrics-snapshot` | Compare the CPU, memory, disk, and network use of up to 100 servers | `serverchief:servers:read` |
+| `get-fleet-metrics` | Find the busiest servers and the disks that will be full within 30 days | `serverchief:servers:read` |
 | `list-alert-rules` | List the team's metric alert rules | `serverchief:alerts:read` |
 | `list-alerts` | List firing and resolved alerts | `serverchief:alerts:read` |
 | `create-alert-rule` | Create a metric alert rule | `serverchief:alerts:write` |
@@ -145,6 +148,20 @@ Your client may list every tool, but each tool only works when the connection ha
 | `create-server` | Add one named server and return its install command | `serverchief:servers:write` |
 | `issue-enrollment-token` | Return a new install command for a server, for example to reinstall its agent | `serverchief:servers:write` |
 | `update-server-agent` | Update the agent of a server to the newest release now | `serverchief:servers:write` |
+| `retry-server-agent-update` | Retry the failed agent update of a server | `serverchief:servers:write` |
+
+### Reboots, updates, and maintenance
+
+| Tool | Action | Required scope |
+|---|---|---|
+| `list-server-commands` | List the reboots, updates, and other commands sent to a server | `serverchief:servers:read` |
+| `get-command` | Check the status and result of one command | `serverchief:servers:read` |
+| `list-maintenance-schedules` | List the schedules that install updates or reboot servers | `serverchief:servers:read` |
+| `list-maintenance-runs` | List the runs of a schedule and the servers it left out | `serverchief:servers:read` |
+| `reboot-server` | Reboot a server | `serverchief:servers:control` |
+| `install-server-updates` | Install the security updates or every pending update of a server | `serverchief:servers:control` |
+| `create-maintenance-schedule` | Schedule updates or reboots once, every week, or every month | `serverchief:servers:control` |
+| `update-maintenance-schedule` | Change, pause, or resume a schedule | `serverchief:servers:control` |
 
 ### Tags
 
@@ -157,11 +174,11 @@ Your client may list every tool, but each tool only works when the connection ha
 
 To put a tag on a server, the agent uses `update-server`, which needs `serverchief:servers:write`.
 
-The agent cannot delete servers, tags, or alert rules, rename tags, or run commands on your servers. Use the Server Chief dashboard or the [REST API](/developers/serverchief) for those tasks.
+The agent cannot delete servers, tags, alert rules, or maintenance schedules, rename tags, or run commands of its own on your servers. Use the Server Chief dashboard or the [REST API](/developers/serverchief) for those tasks.
 
 ## Allow changes
 
-When you ask the agent to add a server, tag servers, create an alert rule, or change anything else, it needs the matching write scope from the tables above. Some clients ask you to approve the extra scope when the agent first needs it. If yours does not, reconnect the client and approve the write scopes.
+When you ask the agent to add a server, tag servers, create an alert rule, or make another change, it needs the matching write scope from the tables above. Reboots and updates [need a separate permission](#allow-reboots-and-updates). See [Change permissions](#change-permissions) for how to approve it.
 
 Before you let the agent continue with a change, check that it states which team, server, tag, or rule it changes and what happens next. A few changes need extra care:
 
@@ -173,11 +190,46 @@ Before you let the agent continue with a change, check that it states which team
   Anyone with an install command can add a server to your team until the command is used or expires. Server Chief shows the command once, and the agent shows it in your conversation, so treat the conversation like the command itself. Revoke a command you no longer need.
 </Callout>
 
+## Allow reboots and updates
+
+Rebooting servers and installing their package updates needs `serverchief:servers:control`. Write access does not include it, and the permission starts cleared on the authorization screen. See [Change permissions](#change-permissions) for how to approve it.
+
+<Callout type="caution" title="Reboots and updates interrupt your sites">
+  A reboot takes the server's sites and services down until it is back. Installing updates restarts the services that use an updated library, unless you ask the agent not to.
+</Callout>
+
+Before you let the agent continue, check that it states:
+
+- which servers it reboots or updates
+- whether it installs only security updates or every pending update
+- whether servers reboot afterwards when an update requires it
+- for a schedule, the days, start time, and timezone, and how long after the start new work may begin
+
+The server must be online, and its agent must support the action. Before a reboot, the agent on the server waits up to 15 minutes for a running package manager and then warns logged-in users one minute ahead. Before installing updates, it waits up to an hour.
+
+Ask the AI agent to follow the command until it finishes. You can also follow it under **History** > **Commands** in Server Chief, and find the schedules under **Automations**.
+
+To rule out reboots and updates on a server, whatever permissions a connection has, run this command as root on that server:
+
+```bash
+serverchief disable reboot upgrade_packages
+```
+
+Only someone with root access to the server can turn them on again, with `serverchief enable`.
+
 ## Manage the connection
 
 ### Change permissions
 
-Start with read access. Approve write scopes only when you want the agent to change something, and reconnect without them when it no longer needs that access.
+Start with read access and add a permission when the agent needs it. This is also called step-up authorization.
+
+1. Ask the agent for the change, such as "Tag web-01 and web-02 as production".
+2. When your client asks for more access, open the authorization screen. Depending on the client, you get a button in the conversation or need to authenticate again from its MCP settings.
+3. Under **Select a team**, choose the same team as before. The screen may preselect a different one.
+4. Select the new permission and keep the ones the agent still needs. Point at a permission to see its scope. The servers **Control** permission starts cleared, so select it yourself.
+5. Select **Authorize**, then ask the agent to try again if it does not continue by itself.
+
+To take access away, reconnect the client and clear the permissions it no longer needs.
 
 See [Server Chief API scopes](/developers/serverchief/scopes) for the full scope hierarchy.
 
@@ -193,7 +245,17 @@ Confirm that the client supports remote MCP servers and browser-based authorizat
 
 ### Why does a tool report insufficient scope?
 
-The connection does not have the tool's required scope. Compare the tool with the tables above, then approve the additional scope when your client asks, or reconnect the client and approve it.
+The connection does not have the tool's required scope. Compare the tool with the tables above, then [approve the extra permission](#change-permissions).
+
+### Why is the permission still missing after I reconnect?
+
+Some clients request only the permissions they already had when you reconnect. Check whether the authorization screen lists the new permission.
+
+If it is listed, select it and choose the right team before you select **Authorize**.
+
+If it is not listed, the client did not request it and you cannot add it on that screen. Ask the agent to try the change again, then authenticate again when the client asks or from its MCP settings.
+
+If the client still does not request it, update the client or use one that supports MCP step-up authorization. You can also make the change in Server Chief yourself.
 
 ### Why can't the agent see one of my teams?
 
@@ -207,10 +269,14 @@ With **All my teams**, the agent picks a team for each request. Name the team in
 
 The server may be shared with your team by another team. Shared servers are read-only, so only their owner team can change, refresh, or tag them.
 
+### Why can't the agent reboot or update a server?
+
+First check that the connection has `serverchief:servers:control`. If it does, open the server in Server Chief, go to its **Settings** tab, and look at **Remote reboot** and **Install updates** under **Agent**. They show whether the server supports the action, or whether someone turned it off on the server. The server must also be online.
+
 ### Why does the agent report too many requests?
 
 Server Chief limits how often a connection can call the server. Wait a minute, then ask the agent to continue.
 
 ### Why does the authorization screen request unexpected access?
 
-Cancel the connection and review which tools or integration the client is trying to enable. Server Chief approves or rejects the requested scopes as one set.
+Clear the permissions you do not want to give. If you do not recognize the request, select **Cancel** and review which tools or integration the client is trying to enable.

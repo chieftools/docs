@@ -3,7 +3,7 @@ title: Connect an AI agent
 description: Connect an MCP-compatible AI client to Bill.DO.
 ---
 
-import {Callout, Head} from "zudoku/components";
+import {Head} from "zudoku/components";
 
 <Head>
   <title>Connect an AI agent | Bill.DO</title>
@@ -38,13 +38,9 @@ Look for MCP or integrations in your client's settings, then:
 2. Add a remote MCP server with the URL above.
 3. Sign in with your Chief account.
 4. Under **Select a team**, choose the team the agent may use, or **All my teams**.
-5. Review the requested scopes and select **Authorize**.
+5. Review the requested permissions, clear any you do not want to give, and select **Authorize**.
 
 Bill.DO asks for read access to your accounts and alerts when you first connect. The agent can then explain your spend and check your alerts, but it cannot change anything or read your invoices.
-
-<Callout type="caution" title="Review the requested access">
-  The authorization screen presents all requested scopes as one set. You must approve the full set or cancel the connection.
-</Callout>
 
 ### Choose one team or all your teams
 
@@ -120,17 +116,25 @@ The agent cannot connect or disconnect DigitalOcean accounts, download invoice P
 
 ## Allow changes
 
-When you ask the agent to create, change, or delete an alert, it needs `billdo:alerts:write`. Some clients ask you to approve the extra scope when the agent first needs it. If yours does not, reconnect the client and approve it.
+When you ask the agent to create, change, or delete an alert, it needs `billdo:alerts:write`. See [Change permissions](#change-permissions) for how to approve it.
 
 Before you let the agent continue, check that it states the team, the account, and the alert's type, limit, and resource types. A new or changed alert is checked right away, and an alert that already exceeds its limit emails the team members with access to the account.
 
-To let the agent read your invoices, approve `billdo:invoices:read`. Bill.DO does not request it when you connect.
+To read your invoices, the agent needs `billdo:invoices:read`. Bill.DO does not request it when you connect, so ask the agent for an invoice and approve the permission the same way.
 
 ## Manage the connection
 
 ### Change permissions
 
-Start with read access. Approve write scopes only when you want the agent to change something, and reconnect without them when it no longer needs that access.
+Start with read access and add a permission when the agent needs it. This is also called step-up authorization.
+
+1. Ask the agent for the change, such as "Create an alert for when we spend more than $500 this month".
+2. When your client asks for more access, open the authorization screen. Depending on the client, you get a button in the conversation or need to authenticate again from its MCP settings.
+3. Under **Select a team**, choose the same team as before. The screen may preselect a different one.
+4. Select the new permission and keep the ones the agent still needs. Point at a permission to see its scope. The invoices permission starts cleared, so select it yourself.
+5. Select **Authorize**, then ask the agent to try again if it does not continue by itself.
+
+To take access away, reconnect the client and clear the permissions it no longer needs.
 
 See [Bill.DO API scopes](/developers/billdo/scopes) for the full scope hierarchy.
 
@@ -146,7 +150,17 @@ Confirm that the client supports remote MCP servers and browser-based authorizat
 
 ### Why does a tool report insufficient scope?
 
-The connection does not have the tool's required scope. Compare the tool with the tables above, then approve the additional scope when your client asks, or reconnect the client and approve it.
+The connection does not have the tool's required scope. Compare the tool with the tables above, then [approve the extra permission](#change-permissions).
+
+### Why is the permission still missing after I reconnect?
+
+Some clients request only the permissions they already had when you reconnect. Check whether the authorization screen lists the new permission.
+
+If it is listed, select it and choose the right team before you select **Authorize**.
+
+If it is not listed, the client did not request it and you cannot add it on that screen. Ask the agent to try the change again, then authenticate again when the client asks or from its MCP settings.
+
+If the client still does not request it, update the client or use one that supports MCP step-up authorization. You can also make the change in Bill.DO yourself.
 
 ### Why does the agent say my plan does not allow it?
 
@@ -166,4 +180,4 @@ Bill.DO limits how often a connection can call the server. Wait a minute, then a
 
 ### Why does the authorization screen request unexpected access?
 
-Cancel the connection and review which tools or integration the client is trying to enable. Bill.DO approves or rejects the requested scopes as one set.
+Clear the permissions you do not want to give. If you do not recognize the request, select **Cancel** and review which tools or integration the client is trying to enable.
