@@ -6,7 +6,7 @@ description: Find shops, restaurants, parcel lockers, charging stations, and oth
 import {Callout, Head} from "zudoku/components";
 
 <Head>
-  <title>Places API | Map Chief / Rijwind</title>
+  <title>Places API | Map Chief</title>
 </Head>
 
 The Places API gives you every place of a kind or a brand in an area, as GeoJSON. Use it for a store locator, a list of what is nearby, or a map with all parcel lockers of one carrier. To find one address or place that someone typed, use [geocoding](/developers/mapchief#3-make-a-request).
@@ -24,7 +24,7 @@ Send the coordinates and a `radius` in meters to `GET /places/v1`:
 
 ```http
 GET /places/v1?category=supermarket&lat=52.0907&lon=5.1214&radius=1500 HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 ```
 
@@ -79,7 +79,7 @@ This request returns every category with its group. It is free.
 
 ```http
 GET /places/v1/categories HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 ```
 
@@ -95,7 +95,7 @@ This request finds the supermarkets in the municipality of Amsterdam:
 
 ```http
 GET /places/v1?category=supermarket&within=bfb37070-17e8-45c8-bbe0-4b3b5de8207e&limit=500 HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 ```
 
@@ -123,7 +123,7 @@ Request a place by its `id` to show its details later, for example after someone
 
 ```http
 GET /places/v1/n5885744982 HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 ```
 
@@ -139,7 +139,7 @@ async function allPlaces(params) {
   let after = 0;
   do {
     const query = new URLSearchParams({ ...params, limit: 500, after });
-    const res = await fetch(`https://api.rijwind.com/places/v1?${query}`, {
+    const res = await fetch(`https://api.map.chief.app/places/v1?${query}`, {
       headers: { Authorization: `Bearer ${API_KEY}` },
     });
     const page = await res.json();
@@ -175,4 +175,4 @@ Names are in the local language. Add `lang`, such as `lang=en`, for another one.
 
 You can store the places in your own database. A place normally keeps its `id` between updates.
 
-The data is open, and its license asks you to credit the source. The <ExternalLink href="https://rijwind.com/credits">credits page</ExternalLink> has the details. How complete it is differs per region, and a shop that closed recently can still be in the list.
+The data is open, and its license asks you to credit the source. The <ExternalLink href="https://map.chief.app/credits">credits page</ExternalLink> has the details. How complete it is differs per region, and a shop that closed recently can still be in the list.

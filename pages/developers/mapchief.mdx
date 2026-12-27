@@ -1,27 +1,27 @@
 ---
-title: Map Chief / Rijwind
-description: Create a Rijwind account, issue an API key, and make your first geocoding request.
+title: Map Chief
+description: Create an account, issue an API key, and make your first geocoding request.
 ---
 
 import {Callout, Head} from "zudoku/components";
 
 <Head>
-  <title>Developer documentation | Map Chief / Rijwind</title>
+  <title>Developer documentation | Map Chief</title>
 </Head>
 
-Use the Rijwind API to add maps, geocoding, and routing to your application. This guide takes you from a new account to a working request in three steps.
+Use the Map Chief API to add maps, geocoding, and routing to your application. This guide takes you from a new account to a working request in three steps.
 
-<Callout type="note" title="Rijwind has its own accounts and API keys">
-  Use a Rijwind account and an API key from the Rijwind dashboard. Chief Tools accounts, tokens, and scopes do not work with this API yet.
+<Callout type="note" title="This API has its own keys">
+  You sign in to the dashboard with your Chief Tools account. For the API you need a key from that dashboard. Chief Tools access tokens and scopes don't work here.
 </Callout>
 
 ## 1. Create an account
 
-<ExternalLink href="https://rijwind.com/register">Create a Rijwind account</ExternalLink> and verify your email address. You start on the free plan with one project. You don't need a credit card.
+<ExternalLink href="https://map.chief.app/register">Create a Chief Tools account</ExternalLink> and verify your email address. You start on the free plan with one project. You don't need a credit card.
 
 ## 2. Issue an API key
 
-1. Open <ExternalLink href="https://rijwind.com/dashboard/projects">Projects</ExternalLink> in the dashboard and choose your project.
+1. Open <ExternalLink href="https://map.chief.app/dashboard/projects">Projects</ExternalLink> in the dashboard and choose your project.
 2. Go to its API keys and choose **Issue key**.
 3. Give the key a name, and select scopes if you want to limit what it can do.
 4. Copy the key and store it safely. It starts with `rw_live_`, and the dashboard shows it only once.
@@ -33,7 +33,7 @@ A new project accepts requests from any website. Before you use a key in a brows
 Search for an address:
 
 ```sh
-curl https://api.rijwind.com/search/geocode/v1/forward \
+curl https://api.map.chief.app/search/geocode/v1/forward \
   -G \
   -H "Authorization: Bearer rw_live_•••YOUR_KEY•••" \
   --data-urlencode "q=Damrak 1, Amsterdam"
@@ -67,11 +67,11 @@ If you get `401 Unauthorized`, check that the header is `Bearer`, one space, and
 Browsers can call the API directly, because it accepts cross-origin requests. Use a key from a project with allowed origins.
 
 ```js
-const url = new URL("https://api.rijwind.com/search/geocode/v1/forward");
+const url = new URL("https://api.map.chief.app/search/geocode/v1/forward");
 url.searchParams.set("q", "Damrak 1, Amsterdam");
 
 const res = await fetch(url, {
-  headers: { Authorization: `Bearer ${import.meta.env.VITE_RIJWIND_KEY}` },
+  headers: { Authorization: `Bearer ${import.meta.env.VITE_MAPCHIEF_KEY}` },
 });
 const data = await res.json();
 ```
@@ -99,7 +99,7 @@ Browsers without WebGPU show the standard map automatically. Continue with the [
 
 ## Live playground
 
-Try a request in the <ExternalLink href="https://rijwind.com/dashboard/playground">dashboard playground</ExternalLink> before you write any code. You don't need an API key there. These are real requests, so they count toward your quota.
+Try a request in the <ExternalLink href="https://map.chief.app/dashboard/playground">dashboard playground</ExternalLink> before you write any code. You don't need an API key there. These are real requests, so they count toward your quota.
 
 ## API versions
 

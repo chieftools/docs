@@ -1,12 +1,12 @@
 ---
 title: Styles and tilesets
-description: Choose a Rijwind map style, from Streets and Outdoor to Satellite, and see which map data it uses.
+description: Choose a Map Chief map style, from Streets and Outdoor to Satellite, and see which map data it uses.
 ---
 
 import {Head} from "zudoku/components";
 
 <Head>
-  <title>Styles and tilesets | Map Chief / Rijwind</title>
+  <title>Styles and tilesets | Map Chief</title>
 </Head>
 
 A tileset is map data, such as roads or satellite imagery. A style decides how that data looks. You choose a style, and it loads the tilesets it needs.
@@ -29,11 +29,11 @@ Streets is the general-purpose map. It comes in five color variants:
 
 | Style | URL |
 | --- | --- |
-| `light` (default) | `https://rijwind.com/styles/light.json` |
-| `dark` | `https://rijwind.com/styles/dark.json` |
-| `grayscale` | `https://rijwind.com/styles/grayscale.json` |
-| `white` | `https://rijwind.com/styles/white.json` |
-| `black` | `https://rijwind.com/styles/black.json` |
+| `light` (default) | `https://map.chief.app/styles/light.json` |
+| `dark` | `https://map.chief.app/styles/dark.json` |
+| `grayscale` | `https://map.chief.app/styles/grayscale.json` |
+| `white` | `https://map.chief.app/styles/white.json` |
+| `black` | `https://map.chief.app/styles/black.json` |
 
 ```ts
 import { createMap } from "@chieftools/mapchief/gl";
@@ -62,7 +62,7 @@ const { map } = await createMap({
 });
 ```
 
-The browser draws the contour lines from the terrain data, so they stay sharp at every zoom level. The style URL is `https://rijwind.com/styles/outdoor.json`. If you don't use the SDK, [set up the contour lines yourself](/developers/mapchief/basemap#outdoor--contour-lines).
+The browser draws the contour lines from the terrain data, so they stay sharp at every zoom level. The style URL is `https://map.chief.app/styles/outdoor.json`. If you don't use the SDK, [set up the contour lines yourself](/developers/mapchief/basemap#outdoor--contour-lines).
 
 ### Satellite & Hybrid
 
@@ -81,7 +81,7 @@ const { map } = await createMap({
 });
 ```
 
-The style URLs are `https://rijwind.com/styles/satellite.json` and `https://rijwind.com/styles/hybrid.json`. If you don't use the SDK, follow the [satellite imagery setup](/developers/mapchief/basemap#satellite-imagery). The imagery licenses require you to keep the data credit visible on the map.
+The style URLs are `https://map.chief.app/styles/satellite.json` and `https://map.chief.app/styles/hybrid.json`. If you don't use the SDK, follow the [satellite imagery setup](/developers/mapchief/basemap#satellite-imagery). The imagery licenses require you to keep the data credit visible on the map.
 
 ## In 3D
 

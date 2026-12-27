@@ -1,12 +1,12 @@
 ---
 title: Error responses
-description: Read Rijwind API errors, find out what caused them, and decide when to retry.
+description: Read Map Chief API errors, find out what caused them, and decide when to retry.
 ---
 
 import {Head} from "zudoku/components";
 
 <Head>
-  <title>Error responses | Map Chief / Rijwind</title>
+  <title>Error responses | Map Chief</title>
 </Head>
 
 When a request fails, the API returns an HTTP error status and a JSON body:
@@ -65,7 +65,7 @@ The code is `not_found`. The [boundary](/developers/mapchief/boundaries) or [pla
 
 ### 429 Too Many Requests
 
-The code is `quota_exhausted`. You used all map sessions or all API requests of this month. The two limits are separate, so other requests can still work. Your <ExternalLink href="https://rijwind.com/dashboard">dashboard</ExternalLink> shows when your [usage resets](/developers/mapchief/quotas#when-usage-resets).
+The code is `quota_exhausted`. You used all map sessions or all API requests of this month. The two limits are separate, so other requests can still work. Your <ExternalLink href="https://map.chief.app/dashboard">dashboard</ExternalLink> shows when your [usage resets](/developers/mapchief/quotas#when-usage-resets).
 
 ### 500 Internal Server Error
 

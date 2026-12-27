@@ -1,15 +1,15 @@
 ---
 title: Authentication
-description: Send your Rijwind API key with a request, limit it to your own domains, and give it only the scopes it needs.
+description: Send your Map Chief API key with a request, limit it to your own domains, and give it only the scopes it needs.
 ---
 
 import {Head} from "zudoku/components";
 
 <Head>
-  <title>Authentication | Map Chief / Rijwind</title>
+  <title>Authentication | Map Chief</title>
 </Head>
 
-Every Rijwind API request needs an API key. Send it as a bearer token:
+Every Map Chief API request needs an API key. Send it as a bearer token:
 
 ```http
 Authorization: Bearer rw_live_•••YOUR_KEY•••
@@ -19,7 +19,7 @@ Keys that start with `rw_live_` are for production, and keys that start with `rw
 
 ## Where keys live
 
-Your account has projects, and each project has its own API keys. Manage them under <ExternalLink href="https://rijwind.com/dashboard/projects">Projects</ExternalLink> in the dashboard.
+Your account has projects, and each project has its own API keys. Manage them under <ExternalLink href="https://map.chief.app/dashboard/projects">Projects</ExternalLink> in the dashboard.
 
 All your keys share the same [monthly limits](/developers/mapchief/quotas). Extra keys do not give you extra usage.
 
@@ -74,7 +74,7 @@ Use the `Authorization` header wherever you can. The API also accepts the key as
 A map in the browser needs a tile token, and the SDK normally requests one with your key. To keep the key on your server, create your own token endpoint and pass its address as `tokenUrl`. This works with both `new Map` and `createMap`.
 
 ```ts
-const { map } = await createMap({ container: "map", tokenUrl: "/api/rijwind-tiles-token" });
+const { map } = await createMap({ container: "map", tokenUrl: "/api/map-tiles-token" });
 ```
 
 Your endpoint must:

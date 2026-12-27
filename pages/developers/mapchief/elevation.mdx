@@ -6,7 +6,7 @@ description: Look up the height of the ground at a point, or build an elevation 
 import {Head} from "zudoku/components";
 
 <Head>
-  <title>Elevation API | Map Chief / Rijwind</title>
+  <title>Elevation API | Map Chief</title>
 </Head>
 
 Use `POST /elevation/v1` to get the height of the ground in meters above sea level. Send separate points, or send a route to get an elevation profile for climb totals and gradient charts.
@@ -19,7 +19,7 @@ Send up to 512 points. The response has one elevation per point, in the same ord
 
 ```http
 POST /elevation/v1 HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 Content-Type: application/json
 
@@ -50,7 +50,7 @@ Send a route or GPS track as one encoded polyline with precision 6. The routing 
 
 ```http
 POST /elevation/v1 HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 Content-Type: application/json
 

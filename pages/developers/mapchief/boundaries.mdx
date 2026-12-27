@@ -6,7 +6,7 @@ description: Find out which municipality, region, or country a point is in, list
 import {Callout, Head} from "zudoku/components";
 
 <Head>
-  <title>Boundaries API | Map Chief / Rijwind</title>
+  <title>Boundaries API | Map Chief</title>
 </Head>
 
 The Boundaries API gives you countries, regions, municipalities, and neighborhoods worldwide, with their outlines as GeoJSON. Use it to find the municipality of an address, fill a list of provinces, or color areas on a map.
@@ -25,7 +25,7 @@ Send the coordinates to `GET /boundaries/v1/lookup`:
 
 ```http
 GET /boundaries/v1/lookup?lat=52.3676&lon=4.9041 HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 ```
 
@@ -67,7 +67,7 @@ To start from an address, [find its coordinates](/developers/mapchief#3-make-a-r
 
 ```http
 GET /boundaries/v1?name=Utrecht&country=NL HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 ```
 
@@ -81,7 +81,7 @@ Use the `id` of an area as `within`. This request returns all municipalities of 
 
 ```http
 GET /boundaries/v1?within=$PROVINCE_ID&type=county&geometry=simplified&limit=100 HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 ```
 
@@ -126,7 +126,7 @@ Request one area by its `id` to get every point of its outline:
 
 ```http
 GET /boundaries/v1/bfb37070-17e8-45c8-bbe0-4b3b5de8207e HTTP/1.1
-Host: api.rijwind.com
+Host: api.map.chief.app
 Authorization: Bearer $API_KEY
 ```
 
@@ -138,7 +138,7 @@ The response is a GeoJSON `FeatureCollection`, so you can use it as a map source
 
 ```js
 async function boundaries(params) {
-  const res = await fetch(`https://api.rijwind.com/boundaries/v1?${new URLSearchParams(params)}`, {
+  const res = await fetch(`https://api.map.chief.app/boundaries/v1?${new URLSearchParams(params)}`, {
     headers: { Authorization: `Bearer ${API_KEY}` },
   });
   if (!res.ok) throw new Error((await res.json()).message);
@@ -170,4 +170,4 @@ Names are in the local language. Add `lang`, such as `lang=en`, for another one.
 
 You can store the areas in your own database. We update them about once a month, and an area normally keeps its `id`.
 
-The data is open, and its licenses ask you to credit the sources. The <ExternalLink href="https://rijwind.com/credits">credits page</ExternalLink> lists them.
+The data is open, and its licenses ask you to credit the sources. The <ExternalLink href="https://map.chief.app/credits">credits page</ExternalLink> lists them.

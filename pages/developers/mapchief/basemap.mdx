@@ -1,12 +1,12 @@
 ---
 title: Vector basemap
-description: Add the Rijwind basemap to your website with the SDK or your own MapLibre setup, and change how it looks.
+description: Add the Map Chief basemap to your website with the SDK or your own MapLibre setup, and change how it looks.
 ---
 
 import {Callout, Head} from "zudoku/components";
 
 <Head>
-  <title>Vector basemap | Map Chief / Rijwind</title>
+  <title>Vector basemap | Map Chief</title>
 </Head>
 
 Add an interactive map to your website with `@chieftools/mapchief`, or connect the basemap to a MapLibre GL JS map you already have.
@@ -41,20 +41,7 @@ const { map } = await createMap({
 
 The SDK loads the tiles, fonts, and icons, and keeps the map working for as long as it is open.
 
-### Moving from `@rijwind/sdk`
-
-`@chieftools/mapchief` replaces the `@rijwind/sdk` package. New features only come to the new package. To move your website over:
-
-1. Replace the package:
-
-   ```sh
-   npm uninstall @rijwind/sdk
-   npm install @chieftools/mapchief
-   ```
-
-2. Replace `@rijwind/sdk` with `@chieftools/mapchief` in your imports.
-
-Your API key and the rest of your map code stay the same. The new package has no live traffic or weather layers, because we no longer offer them.
+Do you still use `@rijwind/sdk`? [Move to the new package](/developers/mapchief/moving-from-rijwind#sdk) before 31 January 2027.
 
 ## How it works
 
@@ -78,14 +65,14 @@ Choose a style by its name in the SDK, or use its URL:
 
 | Style | URL |
 | --- | --- |
-| `light` (default) | `https://rijwind.com/styles/light.json` |
-| `dark` | `https://rijwind.com/styles/dark.json` |
-| `grayscale` | `https://rijwind.com/styles/grayscale.json` |
-| `white` | `https://rijwind.com/styles/white.json` |
-| `black` | `https://rijwind.com/styles/black.json` |
-| `outdoor` | `https://rijwind.com/styles/outdoor.json` |
-| `satellite` | `https://rijwind.com/styles/satellite.json` |
-| `hybrid` | `https://rijwind.com/styles/hybrid.json` |
+| `light` (default) | `https://map.chief.app/styles/light.json` |
+| `dark` | `https://map.chief.app/styles/dark.json` |
+| `grayscale` | `https://map.chief.app/styles/grayscale.json` |
+| `white` | `https://map.chief.app/styles/white.json` |
+| `black` | `https://map.chief.app/styles/black.json` |
+| `outdoor` | `https://map.chief.app/styles/outdoor.json` |
+| `satellite` | `https://map.chief.app/styles/satellite.json` |
+| `hybrid` | `https://map.chief.app/styles/hybrid.json` |
 
 See [Styles and tilesets](/developers/mapchief/styles) for what each style shows.
 
@@ -146,10 +133,10 @@ const { map } = await createMap({
 The satellite styles combine several image layers. Download a style and fill in the URLs from the token response:
 
 ```js
-const token = await fetch("https://api.rijwind.com/tiles/v1/token?key=YOUR_KEY")
+const token = await fetch("https://api.map.chief.app/tiles/v1/token?key=YOUR_KEY")
   .then((r) => r.json());
 
-const style = await fetch("https://rijwind.com/styles/hybrid.json").then((r) =>
+const style = await fetch("https://map.chief.app/styles/hybrid.json").then((r) =>
   r.text(),
 );
 
@@ -261,7 +248,7 @@ map.setBuildings(true);
 
 `setBuildings(false)` also hides the trees on the 3D map. The 3D map can also show buildings [with windows, doors, and roofs](/developers/mapchief/3d-maps#buildings). On the standard map, use `setBuildings({ color: "#334155" })` to change the color of the buildings.
 
-Keep the credit for the building data visible. Every source is listed in the <ExternalLink href="https://rijwind.com/credits">data credits</ExternalLink> per country.
+Keep the credit for the building data visible. Every source is listed in the <ExternalLink href="https://map.chief.app/credits">data credits</ExternalLink> per country.
 
 ### 3D buildings without the SDK
 
@@ -288,13 +275,13 @@ const { map } = await createMap({
 
 ### Outdoor without the SDK
 
-Draw the contour lines with <ExternalLink href="https://github.com/onthegomap/maplibre-contour">maplibre-contour</ExternalLink> and the Rijwind terrain tiles. It can't send an `Authorization` header, so your key is part of the URL. Use a key from a project with [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys). The terrain tiles are free.
+Draw the contour lines with <ExternalLink href="https://github.com/onthegomap/maplibre-contour">maplibre-contour</ExternalLink> and the Map Chief terrain tiles. It can't send an `Authorization` header, so your key is part of the URL. Use a key from a project with [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys). The terrain tiles are free.
 
 ```js
 import mlcontour from "maplibre-contour";
 
 const demSource = new mlcontour.DemSource({
-  url: "https://api.rijwind.com/tiles/v1/terrain/{z}/{x}/{y}?key=YOUR_KEY",
+  url: "https://api.map.chief.app/tiles/v1/terrain/{z}/{x}/{y}?key=YOUR_KEY",
   encoding: "terrarium",
   maxzoom: 12,
   worker: true,
@@ -351,4 +338,4 @@ Add the [hillshade layer](#terrain-without-the-sdk) for the complete Outdoor loo
 
 ## What about raster tiles?
 
-Rijwind doesn't offer the basemap as raster tiles. For print or a GIS client that needs images, request a [static map](/developers/mapchief/static-maps) or render the vector basemap yourself.
+Map Chief doesn't offer the basemap as raster tiles. For print or a GIS client that needs images, request a [static map](/developers/mapchief/static-maps) or render the vector basemap yourself.

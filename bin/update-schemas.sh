@@ -27,7 +27,7 @@ curl --fail --silent --show-error --location \
   --output apis/backupchief.json
 
 curl --fail --silent --show-error --location \
-  https://api.rijwind.com/openapi.json \
+  https://api.map.chief.app/openapi.json \
   --output apis/mapchief.json
 
 curl --fail --silent --show-error --location \

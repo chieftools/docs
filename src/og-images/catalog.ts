@@ -82,11 +82,10 @@ export const ogImageBrands: OgImageBrand[] = [
   },
   {
     prefix: '/developers/mapchief',
-    // No Map Chief image style exists yet, use the general one
-    styleId: 'docs',
-    productName: 'Map Chief / Rijwind',
+    styleId: 'mapchief',
+    productName: 'Map Chief',
     label: 'Documentation',
-    fallbackTitle: 'Rijwind developer documentation',
+    fallbackTitle: 'Map Chief developer documentation',
     fallbackDescription: 'Add maps, geocoding, and routing to your application.',
   },
   {
@@ -179,11 +178,10 @@ export const ogImageBrands: OgImageBrand[] = [
   },
   {
     prefix: '/api/mapchief',
-    // No Map Chief image style exists yet, use the general one
-    styleId: 'docs',
-    productName: 'Map Chief / Rijwind',
+    styleId: 'mapchief',
+    productName: 'Map Chief',
     label: 'API reference',
-    fallbackTitle: 'Rijwind API reference',
+    fallbackTitle: 'Map Chief API reference',
     fallbackDescription: 'Add maps, geocoding, and routing to your application.',
   },
   {
@@ -252,11 +250,10 @@ export const ogImageBrands: OgImageBrand[] = [
   },
   {
     prefix: '/mapchief',
-    // No Map Chief image style exists yet, use the general one
-    styleId: 'docs',
-    productName: 'Map Chief / Rijwind',
+    styleId: 'mapchief',
+    productName: 'Map Chief',
     label: 'Documentation',
-    fallbackTitle: 'Rijwind documentation',
+    fallbackTitle: 'Map Chief documentation',
     fallbackDescription: 'Add maps, geocoding, and routing to your application.',
   },
   {

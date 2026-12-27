@@ -1,0 +1,220 @@
+---
+title: Move from Rijwind to Map Chief
+description: Change your code from Rijwind to Map Chief before 31 January 2027, by hand or with an AI assistant.
+---
+
+import {Callout, Head} from "zudoku/components";
+
+<Head>
+  <title>Move from Rijwind to Map Chief | Map Chief</title>
+</Head>
+
+Rijwind is now Map Chief. The API, the maps, and the MCP server have new addresses, and the JavaScript package has a new name. Change your code before **31 January 2027**. After that date the old addresses stop working.
+
+Both addresses work until then, so you can change one part at a time. For most websites it's one npm package and a few imports.
+
+These stay the same:
+
+- Your API keys, including the `rw_live_` and `rw_test_` prefixes
+- Your projects, allowed origins, plan, and usage
+- Every path, parameter, and response of the API
+
+Requests to both addresses count toward the same limits.
+
+## What to change
+
+| You use | What to do |
+| --- | --- |
+| Only the dashboard | Sign in again at <ExternalLink href="https://map.chief.app">map.chief.app</ExternalLink> |
+| `@rijwind/sdk`, or `@chieftools/mapchief` before 0.12 | [Update the SDK](#sdk) |
+| The API or static maps | [Change the API address](#api-and-static-maps) |
+| MapLibre without our SDK | [Change the style and token addresses](#maplibre-without-the-sdk) |
+| Claude, ChatGPT, Codex, or Cursor | [Change the MCP address](#ai-clients-mcp) |
+
+This finds almost everything in a project:
+
+```sh
+grep -rniE "rijwind" . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist
+```
+
+The new addresses:
+
+| Old | New |
+| --- | --- |
+| `https://api.rijwind.com` | `https://api.map.chief.app` |
+| `https://rijwind.com/styles/` | `https://map.chief.app/styles/` |
+| `https://cdn.rijwind.com` | `https://cdn.map.chief.app` |
+| `https://mcp.rijwind.com` | `https://map.chief.app/mcp` |
+| `https://rijwind.com` | `https://map.chief.app` |
+
+## Let an AI assistant do it
+
+Open your project in Claude Code, Codex, Cursor, or another coding assistant, and paste this prompt. Commit your work first, so you can review what it changed.
+
+```text title="Prompt"
+Move this project from Rijwind to Map Chief. It is the same map service
+with a new name and new addresses. The full guide is at
+https://docs.chief.tools/developers/mapchief/moving-from-rijwind
+
+1. Search the whole project for "rijwind", ignoring case. Include config
+   files, templates, tests, CI files, docs and dotfiles, also the ones git
+   ignores. Skip .git, dependencies and build output. Never print an API
+   key: for .env files and other files with secrets, list only the names
+   of the variables.
+
+2. If package.json has @rijwind/sdk, remove it and install
+   @chieftools/mapchief@latest with the package manager of this project.
+   If it has @chieftools/mapchief below 0.12.0, update it to the latest
+   version. Remove @rijwind/vane and code that shows live traffic or
+   weather. Those products no longer exist, so tell me what you removed.
+
+3. Replace these addresses, also where they have no https:// in front:
+   api.rijwind.com     -> api.map.chief.app
+   cdn.rijwind.com     -> cdn.map.chief.app
+   mcp.rijwind.com     -> map.chief.app/mcp
+   rijwind.com         -> map.chief.app
+   www.rijwind.com     -> map.chief.app
+
+4. Replace these names from the package:
+   @rijwind/sdk        -> @chieftools/mapchief, also in subpaths like /gl
+   "rijwind-gl"        -> "mapchief-gl", the renderer and engine option
+   rijwind-gl.js       -> mapchief-gl.js, only used with engineUrl
+   RWGL_VERSION        -> ENGINE_VERSION
+   RijwindGLMap        -> MapChiefGLMap, and so on for every type that
+                          starts with Rijwind
+   rijwind-hillshade   -> mapchief-hillshade, and so on for every layer,
+                          source and CSS class that starts with rijwind-
+   Names this project made up itself can stay.
+
+5. If there is a Content-Security-Policy or another list of allowed
+   hosts, make sure it has api.map.chief.app, cdn.map.chief.app and
+   map.chief.app wherever the old hosts were listed.
+
+6. In MCP settings, change only the address and keep the name of the
+   server, because saved permissions can use that name.
+
+7. If the project shows a credit or text that says Rijwind, change it to
+   Map Chief. Keep the credits for OpenStreetMap and other map data.
+
+8. Keep every API key as it is. Keys start with rw_live_ or rw_test_ and
+   keep that prefix. Keep the names of environment variables, such as
+   RIJWIND_API_KEY, because they are also set outside this project.
+
+9. Run the type check, the tests and the build, if the project has them.
+   Search for "rijwind" again and explain every match that is left. Don't
+   deploy, and don't commit unless I ask.
+
+10. End with a list of the files you changed, also those git ignores, and
+    what I still have to do by hand. Think of environment variables on the
+    server that contain a rijwind.com address, addresses saved in a
+    database or CMS, email templates, and other projects that share this
+    configuration.
+```
+
+The assistant can't see your hosting settings or your database. Check those yourself.
+
+## SDK
+
+You need `@chieftools/mapchief` 0.12.0 or newer. Older versions, and every version of `@rijwind/sdk`, still use the old addresses.
+
+1. Install the new package:
+
+   ```sh
+   npm uninstall @rijwind/sdk
+   npm install @chieftools/mapchief@latest
+   ```
+
+2. Change the package name in your imports:
+
+   ```diff
+   - import { Map, MapStyle, config } from '@rijwind/sdk';
+   - import '@rijwind/sdk/style.css';
+   + import { Map, MapStyle, config } from '@chieftools/mapchief';
+   + import '@chieftools/mapchief/style.css';
+   ```
+
+3. Remove `config.baseUrl` if it's `https://api.rijwind.com`. The new address is the default.
+4. If you use `tokenUrl`, change the API address on your server too.
+5. If your website has a [Content Security Policy](#content-security-policy), add the new addresses.
+6. Build and publish your website.
+
+Does your code only create a map and add markers, layers, or popups to it? Then you're done.
+
+### Renamed in the SDK
+
+These names changed in version 0.12.0. The old ones don't work anymore. TypeScript reports the types and the `engine` option, but not the layer and source names, because those are plain text.
+
+| Old | New |
+| --- | --- |
+| `renderer === "rijwind-gl"` | `renderer === "mapchief-gl"` |
+| `engine: "rijwind-gl"` | `engine: "mapchief-gl"` |
+| Types that start with `Rijwind`, such as `RijwindGLMap` | The same name with `MapChief`, such as `MapChiefGLMap` |
+| `RWGL_VERSION` | `ENGINE_VERSION` |
+| The sources `rijwind-terrain`, `rijwind-contours`, and `rijwind-satellite` | `mapchief-terrain`, `mapchief-contours`, and `mapchief-satellite` |
+| The layers `rijwind-hillshade`, `rijwind-contour-line`, and `rijwind-contour-label` | `mapchief-hillshade`, `mapchief-contour-line`, and `mapchief-contour-label` |
+| The CSS class `rijwind-dark` | `mapchief-dark` |
+| `rijwind-gl.js`, if you host the engine yourself with `engineUrl` | `mapchief-gl.js` |
+
+The live traffic and weather layers are gone, because we no longer offer them. Remove `@rijwind/vane` if you used it.
+
+### Content Security Policy
+
+Add the new addresses to your policy before you publish the new version:
+
+```text
+connect-src 'self' https://api.map.chief.app https://cdn.map.chief.app https://map.chief.app;
+img-src 'self' data: blob: https://api.map.chief.app;
+```
+
+Only a static map in an `<img>` needs the API address in `img-src`. Keep your other rules, such as those for the [3D map](/developers/mapchief/3d-maps). Remove the old addresses when every page uses the new version.
+
+## API and static maps
+
+Replace `api.rijwind.com` with `api.map.chief.app`. The rest of the request stays the same:
+
+```http
+GET /search/geocode/v1/forward?q=Damrak%201%2C%20Amsterdam HTTP/1.1
+Host: api.map.chief.app
+Authorization: Bearer $API_KEY
+```
+
+The old address doesn't redirect, so every request needs the new one. If your servers can only reach addresses on a list, add `api.map.chief.app` first.
+
+[Static map](/developers/mapchief/static-maps) links are often in more places than your code. Check your database, templates, emails, and PDFs. You can't change a link in an email you already sent, and its image stops loading after the deadline. For new emails, store the image yourself.
+
+## MapLibre without the SDK
+
+1. Request tokens from `https://api.map.chief.app/tiles/v1/token`. The links in the response then use the new address.
+2. Load [styles](/developers/mapchief/styles) from `https://map.chief.app/styles/`, for example `https://map.chief.app/styles/light.json`.
+3. If you saved a copy of a style, replace `cdn.rijwind.com` with `cdn.map.chief.app` in it. The fonts and icons load from there.
+4. If your code uses the satellite sources by name, change `rijwind-satellite` to `mapchief-satellite`. The other satellite sources change the same way.
+
+If your map shows the credit "Rijwind", change it to `<a href="https://map.chief.app">Map Chief</a>`. Keep the credits for OpenStreetMap and the other map data.
+
+## AI clients (MCP)
+
+**With an API key**, such as in Claude Code, Codex, or Cursor, change the server address to `https://map.chief.app/mcp` and keep your key. In Claude Code:
+
+```sh
+claude mcp remove rijwind
+claude mcp add --transport http mapchief https://map.chief.app/mcp \
+  --header "Authorization: Bearer $API_KEY"
+```
+
+**With a browser sign-in**, such as in the Claude and ChatGPT apps, remove the Rijwind connector and add a new one with `https://map.chief.app/mcp`. You choose the team that pays for the requests when you approve it.
+
+[Connect an AI agent](/mapchief/ai) has the settings for every client.
+
+## Check that you're done
+
+1. Search your project for `rijwind` again. Look in the settings of your hosting too.
+2. Open a page with a map. Filter on `rijwind.com` in the network tab of your browser's developer tools. The list has to be empty.
+3. Make one API request from your server and check that it works.
+
+After 31 January 2027, requests to the old addresses fail and maps that still use them stay empty. They work again as soon as you change the address. Your account and keys aren't affected.
+
+## Is this really us?
+
+We only send email about this from `map@chief.email`, and replies go to `hello@chief.app`. The announcement is on <ExternalLink href="https://chief.app/blog/rijwind-is-joining-chief-tools">chief.app</ExternalLink>. We never ask for your password or an API key by email.
+
+Stuck, or need more time? Email [hello@chief.app](mailto:hello@chief.app) before the deadline.

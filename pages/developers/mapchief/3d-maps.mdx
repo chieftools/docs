@@ -6,7 +6,7 @@ description: Show a 3D map with terrain, buildings, trees, and shadows, and keep
 import {Callout, Head} from "zudoku/components";
 
 <Head>
-  <title>3D maps | Map Chief / Rijwind</title>
+  <title>3D maps | Map Chief</title>
 </Head>
 
 Use `createMap()` from `@chieftools/mapchief/gl` to show a map with 3D terrain, buildings, trees, and shadows. It uses the same styles, API key, and billing as the standard map.
@@ -38,7 +38,7 @@ const { renderer, map } = await createMap({
   pitch: 60,
 });
 
-console.log(renderer); // "rijwind-gl" (3D map) or "maplibre" (standard map)
+console.log(renderer); // "mapchief-gl" (3D map) or "maplibre" (standard map)
 ```
 
 `createMap()` resolves when the map exists, before it draws the first view. Listen for the `load` event if you need to wait for that.
@@ -59,13 +59,13 @@ const { map } = await createMap(options);
 
 | `renderer` | Map |
 | --- | --- |
-| `"rijwind-gl"` | The 3D map |
+| `"mapchief-gl"` | The 3D map |
 | `"maplibre"` | The standard [`Map`](/developers/mapchief/basemap) from `@chieftools/mapchief` |
 
 You get the standard map when:
 
 - The browser has no WebGPU, or the 3D map can't start.
-- `style` is your own style URL or object. Only the [Rijwind styles](/developers/mapchief/styles) have a 3D version.
+- `style` is your own style URL or object. Only the [Map Chief styles](/developers/mapchief/styles) have a 3D version.
 - You use `hash`, `maxBounds`, `transformRequest`, or a `projection` other than Mercator.
 - You set `engine: "maplibre"`.
 
@@ -74,10 +74,10 @@ You get the standard map when:
 ```ts
 await createMap({ ...options, engine: "auto" });       // default
 await createMap({ ...options, engine: "maplibre" });   // always the standard map
-await createMap({ ...options, engine: "rijwind-gl" }); // the 3D map, or throw
+await createMap({ ...options, engine: "mapchief-gl" }); // the 3D map, or throw
 ```
 
-With `engine: "rijwind-gl"`, `createMap()` rejects with the reason when it can't make a 3D map. Use this in tests, or on a page that only makes sense in 3D. It also turns off the late fallback below. If the 3D map then loses the graphics device for good, it sends an `error` event with `fatal: true` and stops drawing.
+With `engine: "mapchief-gl"`, `createMap()` rejects with the reason when it can't make a 3D map. Use this in tests, or on a page that only makes sense in 3D. It also turns off the late fallback below. If the 3D map then loses the graphics device for good, it sends an `error` event with `fatal: true` and stops drawing.
 
 ### Late fallback
 
@@ -109,7 +109,7 @@ If your website uses a Content Security Policy, allow the following:
 ```text
 script-src  'self' 'wasm-unsafe-eval';
 worker-src  blob:;
-connect-src 'self' https://cdn.rijwind.com https://api.rijwind.com;
+connect-src 'self' https://cdn.map.chief.app https://api.map.chief.app;
 ```
 
 Without these rules, visitors get the standard map.
@@ -120,7 +120,7 @@ Without these rules, visitors get the standard map.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `engine` | `"auto"` | [Choose the map](#choosing-explicitly) yourself with `"maplibre"` or `"rijwind-gl"`. |
+| `engine` | `"auto"` | [Choose the map](#choosing-explicitly) yourself with `"maplibre"` or `"mapchief-gl"`. |
 | `onFallback` | None | Function that receives the new map and the reason after a [late fallback](#late-fallback). |
 | `fov` | `36.87` | Vertical [field of view](#field-of-view) in degrees, from 0.1 to 150. Works on both maps. |
 | `cameraCollision` | `true` | Set to `false` to [keep the camera where you put it](#keeping-the-camera-clear). Has no effect on the standard map. |
@@ -130,7 +130,7 @@ You can also [switch each part of the map on or off](#switch-parts-on-or-off), o
 
 The 3D map supports these standard options:
 
-- **Rijwind.** `apiKey`, `tokenUrl`, `style`, `language`, `buildings`, `terrain`, and `contours`.
+- **Map Chief.** `apiKey`, `tokenUrl`, `style`, `language`, `buildings`, `terrain`, and `contours`.
 - **Camera.** `center`, `zoom`, `bearing`, `pitch`, `bounds`, `fitBoundsOptions`, `minZoom`, `maxZoom`, `minPitch`, and `maxPitch`.
 - **Gestures.** `interactive`, `dragPan`, `scrollZoom`, `dragRotate`, `pitchWithRotate`, `touchZoomRotate`, `touchPitch`, `doubleClickZoom`, and `cooperativeGestures`.
 - **Interface.** `attributionControl` and `locale`.
@@ -199,10 +199,10 @@ function show3D(on: boolean) {
 
 ## Styles
 
-Every [Rijwind style](/developers/mapchief/styles) has a 3D version. Pass it as `style`, just like on the standard map. To switch later, call `setStyle` with a `MapStyle`, or with the name of the style on the 3D map:
+Every [Map Chief style](/developers/mapchief/styles) has a 3D version. Pass it as `style`, just like on the standard map. To switch later, call `setStyle` with a `MapStyle`, or with the name of the style on the 3D map:
 
 ```ts
-if (renderer === "rijwind-gl") {
+if (renderer === "mapchief-gl") {
   await map.setStyle("dark"); // streets · dark · grayscale · white · black · outdoor · satellite · hybrid
 }
 ```
@@ -222,7 +222,7 @@ const { renderer, map } = await createMap({
   lightPreset: "dusk",
 });
 
-if (renderer === "rijwind-gl") {
+if (renderer === "mapchief-gl") {
   map.setLightPreset("night", { duration: 2000 }); // eases over 2 s; 0 = at once
   map.getLightPreset(); // "night"
 }
@@ -394,11 +394,11 @@ The 3D map sends these events:
 ### Differences to keep in mind
 
 - **Markers.** Use `new map.Marker()`. MapLibre's own `Marker` class doesn't work on the 3D map, but its `Popup` class does.
-- **Styles.** `setStyle` accepts a `MapStyle` or the name of a Rijwind style, not your own style.
+- **Styles.** `setStyle` accepts a `MapStyle` or the name of a Map Chief style, not your own style.
 - **Terrain.** Without a second argument, `setTerrain3D(true)` shows the real height on the 3D map and 1.2 times the real height on the standard map.
 - **Buildings.** `setBuildings(false)` also hides the trees, unless you set `trees` yourself. The `color` option only works on the standard map.
 - **Custom layers.** They draw with WebGPU, and `render(pass, args)` receives a WebGPU render pass. Custom layers for WebGL don't work.
-- **Fonts.** Text in a font that Rijwind doesn't host uses the regular font of the basemap.
+- **Fonts.** Text in a font that Map Chief doesn't host uses the regular font of the basemap.
 - **World copies.** The world appears once when you zoom out, without copies next to it.
 - **Camera methods.** `flyTo`, `easeTo`, and `fitBounds` return a promise that resolves when the camera arrives.
 - **First view.** `await map.loaded` resolves after the map draws its first view. `map.loaded()` still works like in MapLibre.

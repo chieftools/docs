@@ -1,15 +1,15 @@
 ---
 title: Connect an AI agent
-description: Connect Claude, ChatGPT, Codex, Cursor, or another MCP-compatible AI client to Rijwind.
+description: Connect Claude, ChatGPT, Codex, Cursor, or another MCP-compatible AI client to Map Chief.
 ---
 
 import {Head} from "zudoku/components";
 
 <Head>
-  <title>Connect an AI agent | Map Chief / Rijwind</title>
+  <title>Connect an AI agent | Map Chief</title>
 </Head>
 
-Use this guide to connect an MCP-compatible AI client to Rijwind, so it can look up addresses, calculate routes, and draw maps for you.
+Use this guide to connect an MCP-compatible AI client to Map Chief, so it can look up addresses, calculate routes, and draw maps for you.
 
 ## Choose your task
 
@@ -23,7 +23,7 @@ Use this guide to connect an MCP-compatible AI client to Rijwind, so it can look
 Your AI client must support remote MCP servers. Use this server URL:
 
 ```text
-https://mcp.rijwind.com
+https://map.chief.app/mcp
 ```
 
 You can connect in two ways:
@@ -40,17 +40,17 @@ For the clients that use an API key, [issue a key](/developers/mapchief#2-issue-
 ### Claude and ChatGPT apps
 
 1. Open the connector settings of the app. In Claude, go to **Settings**, **Connectors**, and choose **Add custom connector**.
-2. Enter `https://mcp.rijwind.com` as the URL.
-3. Sign in with your Rijwind account in the browser window that opens, and approve the connection.
+2. Enter `https://map.chief.app/mcp` as the URL.
+3. Sign in with your Chief Tools account in the browser window that opens, and approve the connection.
 
-Rijwind creates an API key for the connection the first time you use it. You can find it in your dashboard in the **MCP Connector** project. Revoking that key doesn't disconnect the app, because Rijwind then creates a new one. To disconnect, remove the connector in the app.
+Map Chief creates an API key for the connection the first time you use it. You can find it in your dashboard in the **MCP Connector** project. Revoking that key doesn't disconnect the app, because Map Chief then creates a new one. To disconnect, remove the connector in the app.
 
 ### Claude Code
 
 Add the server with your API key:
 
 ```shell
-claude mcp add --transport http rijwind https://mcp.rijwind.com \
+claude mcp add --transport http mapchief https://map.chief.app/mcp \
   --header "Authorization: Bearer rw_live_•••YOUR_KEY•••"
 ```
 
@@ -59,11 +59,11 @@ To share the server with your team, add it to the `.mcp.json` file in your proje
 ```json
 {
   "mcpServers": {
-    "rijwind": {
+    "mapchief": {
       "type": "http",
-      "url": "https://mcp.rijwind.com",
+      "url": "https://map.chief.app/mcp",
       "headers": {
-        "Authorization": "Bearer ${RIJWIND_API_KEY}"
+        "Authorization": "Bearer ${MAPCHIEF_API_KEY}"
       }
     }
   }
@@ -75,30 +75,30 @@ To share the server with your team, add it to the `.mcp.json` file in your proje
 Add the server to `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.rijwind]
-url = "https://mcp.rijwind.com"
-bearer_token_env_var = "RIJWIND_API_KEY"
+[mcp_servers.mapchief]
+url = "https://map.chief.app/mcp"
+bearer_token_env_var = "MAPCHIEF_API_KEY"
 ```
 
 Then set the key in your shell profile, so Codex can read it when it starts:
 
 ```shell
-export RIJWIND_API_KEY="rw_live_•••YOUR_KEY•••"
+export MAPCHIEF_API_KEY="rw_live_•••YOUR_KEY•••"
 ```
 
 The Codex extension for your editor uses the same file.
 
 ### Cursor
 
-Add the server to `.cursor/mcp.json` in your project, or to `~/.cursor/mcp.json` to use it everywhere. Cursor reads the key from the `RIJWIND_API_KEY` environment variable:
+Add the server to `.cursor/mcp.json` in your project, or to `~/.cursor/mcp.json` to use it everywhere. Cursor reads the key from the `MAPCHIEF_API_KEY` environment variable:
 
 ```json
 {
   "mcpServers": {
-    "rijwind": {
-      "url": "https://mcp.rijwind.com",
+    "mapchief": {
+      "url": "https://map.chief.app/mcp",
       "headers": {
-        "Authorization": "Bearer ${env:RIJWIND_API_KEY}"
+        "Authorization": "Bearer ${env:MAPCHIEF_API_KEY}"
       }
     }
   }
@@ -109,7 +109,7 @@ The server then appears in the MCP section of the Cursor settings, where you can
 
 ### Other clients
 
-Any client that supports remote MCP servers over streamable HTTP can connect. Use `https://mcp.rijwind.com` as the URL. Sign in with OAuth, or send your API key in the `Authorization` header as `Bearer`, one space, and the key.
+Any client that supports remote MCP servers over streamable HTTP can connect. Use `https://map.chief.app/mcp` as the URL. Sign in with OAuth, or send your API key in the `Authorization` header as `Bearer`, one space, and the key.
 
 ### Try a request
 
