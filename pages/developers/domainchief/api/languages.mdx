@@ -9,7 +9,7 @@ import {Callout, Head} from "zudoku/components";
   <title>Languages | Domain Chief</title>
 </Head>
 
-The Domain Chief API returns texts meant for people, such as error messages, domain notices, and TLD requirements, in English or Dutch. Send the language of the customer who will read them, and you can show those texts without translating them yourself.
+The Domain Chief API returns texts meant for people, such as error messages, domain notices, and TLD requirements, in English, Dutch, German, or Spanish. Send the language of the customer who will read them, and you can show those texts without translating them yourself.
 
 Codes, enum values, and field names never change with the language. Keep using them for every decision your application makes.
 
@@ -52,8 +52,10 @@ The texts in the response are now in Dutch, while every other value stays the sa
 | --- | --- |
 | English | `en` |
 | Dutch | `nl` |
+| German | `de` |
+| Spanish | `es` |
 
-The header follows the standard format, so you can pass the value your customer's browser sends. A regional variant such as `nl-BE` selects Dutch, and the API respects the order and `q` weights of a list such as `fr-FR,nl;q=0.8,en;q=0.5`. When none of the requested languages are available, or you omit the header, the API answers in English.
+The header follows the standard format, so you can pass the value your customer's browser sends. A regional variant selects its base language, so `nl-BE` selects Dutch and `de-AT` selects German. The API respects the order and `q` weights of a list such as `fr-FR,nl;q=0.8,en;q=0.5`. When none of the requested languages are available, or you omit the header, the API answers in English.
 
 ### Check which language was used
 
