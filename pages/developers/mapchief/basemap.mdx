@@ -275,7 +275,7 @@ const { map } = await createMap({
 
 ### Outdoor without the SDK
 
-Draw the contour lines with <ExternalLink href="https://github.com/onthegomap/maplibre-contour">maplibre-contour</ExternalLink> and the Map Chief terrain tiles. It can't send an `Authorization` header, so your key is part of the URL. Use a key from a project with [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys). The terrain tiles are free.
+Draw the contour lines with <ExternalLink href="https://github.com/onthegomap/maplibre-contour">maplibre-contour</ExternalLink> and our terrain tiles. It can't send an `Authorization` header, so your key is part of the URL. Use a key from a project with [allowed origins](/developers/mapchief/authentication#origin-whitelist-browser-side-keys). The terrain tiles are free.
 
 ```js
 import mlcontour from "maplibre-contour";
@@ -338,4 +338,4 @@ Add the [hillshade layer](#terrain-without-the-sdk) for the complete Outdoor loo
 
 ## What about raster tiles?
 
-Map Chief doesn't offer the basemap as raster tiles. For print or a GIS client that needs images, request a [static map](/developers/mapchief/static-maps) or render the vector basemap yourself.
+We don't offer the basemap as raster tiles. For print or a GIS client that needs images, request a [static map](/developers/mapchief/static-maps) or render the vector basemap yourself.

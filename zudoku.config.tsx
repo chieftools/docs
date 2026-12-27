@@ -156,8 +156,8 @@ const config: ZudokuConfig = {
             llmsTxt: true,
             llmsTxtFull: true,
             includeProtected: false,
-            description: 'Product guides, developer guides, and API references for Chief Tools: Account Chief, Domain Chief, Cert Chief, Tny, Deploy Chief, Backup Chief, FlowGuard, Socket Chief, Server Chief, Map Chief (currently named Map Chief), and Bill.DO.',
-            instructions: 'Use the product guides to answer questions about using a Chief Tools web app. Use the pages under /developers for authentication, scopes, and integration guides, and the API references for exact endpoints and fields. Every API uses tokens and scopes issued by Account Chief, except Map Chief (Map Chief), which has its own accounts and API keys.',
+            description: 'Product guides, developer guides, and API references for Chief Tools: Account Chief, Domain Chief, Cert Chief, Tny, Deploy Chief, Backup Chief, FlowGuard, Socket Chief, Server Chief, Map Chief, and Bill.DO.',
+            instructions: 'Use the product guides to answer questions about using a Chief Tools web app. Use the pages under /developers for authentication, scopes, and integration guides, and the API references for exact endpoints and fields. Every API uses tokens and scopes issued by Account Chief, except the Map Chief API, which uses API keys from the Map Chief dashboard.',
         },
         files: 'pages/**/*.{md,mdx}',
         defaultOptions: {
@@ -183,7 +183,7 @@ const config: ZudokuConfig = {
                         // Map Chief has its own API keys, never send it a Chief Tools access token
                         if (new URL(request.url).hostname.endsWith('.map.chief.app')) {
                             throw new Error(
-                                'This API does not accept a Chief Tools account. Select API key authentication and enter your Map Chief API key.',
+                                'This API does not accept your Chief Tools sign-in. Select API key authentication and enter your Map Chief API key.',
                             );
                         }
 

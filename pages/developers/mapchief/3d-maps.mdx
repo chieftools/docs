@@ -130,7 +130,7 @@ You can also [switch each part of the map on or off](#switch-parts-on-or-off), o
 
 The 3D map supports these standard options:
 
-- **Map Chief.** `apiKey`, `tokenUrl`, `style`, `language`, `buildings`, `terrain`, and `contours`.
+- **Options of the SDK itself.** `apiKey`, `tokenUrl`, `style`, `language`, `buildings`, `terrain`, and `contours`.
 - **Camera.** `center`, `zoom`, `bearing`, `pitch`, `bounds`, `fitBoundsOptions`, `minZoom`, `maxZoom`, `minPitch`, and `maxPitch`.
 - **Gestures.** `interactive`, `dragPan`, `scrollZoom`, `dragRotate`, `pitchWithRotate`, `touchZoomRotate`, `touchPitch`, `doubleClickZoom`, and `cooperativeGestures`.
 - **Interface.** `attributionControl` and `locale`.
@@ -398,7 +398,7 @@ The 3D map sends these events:
 - **Terrain.** Without a second argument, `setTerrain3D(true)` shows the real height on the 3D map and 1.2 times the real height on the standard map.
 - **Buildings.** `setBuildings(false)` also hides the trees, unless you set `trees` yourself. The `color` option only works on the standard map.
 - **Custom layers.** They draw with WebGPU, and `render(pass, args)` receives a WebGPU render pass. Custom layers for WebGL don't work.
-- **Fonts.** Text in a font that Map Chief doesn't host uses the regular font of the basemap.
+- **Fonts.** Text in a font that we don't host uses the regular font of the basemap.
 - **World copies.** The world appears once when you zoom out, without copies next to it.
 - **Camera methods.** `flyTo`, `easeTo`, and `fitBounds` return a promise that resolves when the camera arrives.
 - **First view.** `await map.loaded` resolves after the map draws its first view. `map.loaded()` still works like in MapLibre.

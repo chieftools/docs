@@ -41,9 +41,10 @@ For the clients that use an API key, [issue a key](/developers/mapchief#2-issue-
 
 1. Open the connector settings of the app. In Claude, go to **Settings**, **Connectors**, and choose **Add custom connector**.
 2. Enter `https://map.chief.app/mcp` as the URL.
-3. Sign in with your Chief Tools account in the browser window that opens, and approve the connection.
+3. Sign in with your Chief Tools account in the browser window that opens.
+4. Approve the connection. If you have more than one team, first choose which one the requests count toward. To change the team later, connect again.
 
-Map Chief creates an API key for the connection the first time you use it. You can find it in your dashboard in the **MCP Connector** project. Revoking that key doesn't disconnect the app, because Map Chief then creates a new one. To disconnect, remove the connector in the app.
+Map Chief creates an API key for the connection the first time you use it. You can find it in your dashboard in the **MCP Connector** project. Revoking that key doesn't disconnect the app, because the next request creates a new one. To disconnect, remove the connector in the app.
 
 ### Claude Code
 
