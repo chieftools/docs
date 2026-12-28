@@ -103,6 +103,45 @@ You can use the basemap with your own MapLibre GL JS setup:
 
 With the same `session`, extra tokens within 24 hours are free. Without one, every token counts as a new map session. See the [API reference](/api/mapchief/tiles) for all parameters and response fields.
 
+## Maps on a scrolling page
+
+By default, the map zooms when a visitor scrolls over it. On a longer page, such as a contact page, that gets in the way of scrolling. Set `cooperativeGestures` to let visitors scroll past the map:
+
+```ts
+const { map } = await createMap({
+  container: "map",
+  center: [4.9041, 52.3676],
+  zoom: 10,
+  cooperativeGestures: true,
+});
+```
+
+| Gesture | What it does |
+| --- | --- |
+| Scroll | Scrolls the page |
+| `⌘` + scroll on a Mac, `Ctrl` + scroll elsewhere | Zooms the map |
+| Drag with the mouse | Moves the map |
+| One finger on a touchscreen | Scrolls the page |
+| Two fingers on a touchscreen | Moves and zooms the map |
+
+Don't combine it with `scrollZoom: false` or `dragPan: false`. `scrollZoom: false` turns off zooming by scrolling completely, also with `⌘` or `Ctrl` pressed. `dragPan: false` stops visitors from dragging the map.
+
+The standard map shows a hint, such as "Use ⌘ + scroll to zoom the map", when a visitor scrolls without the key. The 3D map doesn't show one. To translate the hint, set `locale`:
+
+```ts
+import { Map } from "@chieftools/mapchief";
+
+const map = new Map({
+  container: "map",
+  cooperativeGestures: true,
+  locale: {
+    "CooperativeGesturesHandler.MacHelpText": "Gebruik ⌘ + scrollen om te zoomen",
+    "CooperativeGesturesHandler.WindowsHelpText": "Gebruik Ctrl + scrollen om te zoomen",
+    "CooperativeGesturesHandler.MobileHelpText": "Gebruik twee vingers om de kaart te verplaatsen",
+  },
+});
+```
+
 ## Custom styling
 
 To match the map to your own colors, download a style, change its `layers`, and pass the result as `style` to the standard `Map` or your own MapLibre map. Layer IDs stay the same between releases, so your changes keep working.
