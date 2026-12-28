@@ -319,6 +319,11 @@ const config: ZudokuConfig = {
                             label: 'Teams and roles',
                         },
                         {
+                            type: 'doc',
+                            file: '/accountchief/delete-account',
+                            label: 'Delete your account',
+                        },
+                        {
                             type: 'link',
                             label: 'Developers',
                             to: '/developers/accountchief',
