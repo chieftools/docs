@@ -123,15 +123,14 @@ const { map } = await createMap({
 | Drag with the mouse | Moves the map |
 | One finger on a touchscreen | Scrolls the page |
 | Two fingers on a touchscreen | Moves and zooms the map |
+| Three fingers up or down on a touchscreen | Tilts the map |
 
 Don't combine it with `scrollZoom: false` or `dragPan: false`. `scrollZoom: false` turns off zooming by scrolling completely, also with `⌘` or `Ctrl` pressed. `dragPan: false` stops visitors from dragging the map.
 
-The standard map shows a hint, such as "Use ⌘ + scroll to zoom the map", when a visitor scrolls without the key. The 3D map doesn't show one. To translate the hint, set `locale`:
+The map shows a hint, such as "Use ⌘ + scroll to zoom the map", when a visitor scrolls without the key. To translate the hint, set `locale`:
 
 ```ts
-import { Map } from "@chieftools/mapchief";
-
-const map = new Map({
+const { map } = await createMap({
   container: "map",
   cooperativeGestures: true,
   locale: {
@@ -141,6 +140,10 @@ const map = new Map({
   },
 });
 ```
+
+To change it later, call `map.cooperativeGestures.enable()` or `map.cooperativeGestures.disable()`. In full screen, MapLibre's `FullscreenControl` turns it off for you.
+
+On the 3D map, the hint and `map.cooperativeGestures` need SDK 0.13.0 or newer.
 
 ## Custom styling
 
