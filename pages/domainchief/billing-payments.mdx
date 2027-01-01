@@ -1,6 +1,6 @@
 ---
 title: Understand billing and pending payments
-description: Pay waiting domain operations, preview an upcoming invoice, and estimate portfolio renewal costs.
+description: See what you pay upfront or by invoice, how your credit limit works, and how to pay waiting domain operations.
 ---
 
 import {BrowserWindow, Callout, Head} from "zudoku/components";
@@ -9,19 +9,75 @@ import {BrowserWindow, Callout, Head} from "zudoku/components";
   <title>Understand billing and pending payments | Domain Chief</title>
 </Head>
 
-Use this guide to find the right billing view and understand when a domain operation is waiting for payment.
+Use this guide to see what your team pays upfront, what goes on an invoice, and what to do when a domain operation is waiting for payment.
 
 ## Choose your task
 
+- [See when you pay](#see-when-you-pay)
+- [Check your credit limit](#understand-your-credit-limit)
 - [Pay a pending domain operation](#pay-pending-domain-operations)
 - [Preview the next invoice](#preview-the-upcoming-invoice)
 - [Estimate a year of renewal costs](#estimate-annual-portfolio-costs)
 - [Manage billing details or past invoices](#manage-billing-details-and-past-invoices)
 - [Fix a billing problem](#troubleshooting)
 
+## See when you pay
+
+The **Invoicing** section in **Settings** tells you whether your team has monthly invoices. They come with a membership.
+
+| What you order | Without monthly invoices | With monthly invoices |
+| --- | --- | --- |
+| Registrations and incoming transfers | You pay before they start | On your monthly invoice, if they fit in your [credit limit](#understand-your-credit-limit) |
+| **Renew now** and paid owner changes | You pay before they start | On your monthly invoice, if they fit in your credit limit |
+| Scheduled transfers | Not available | On the invoice for the month in which they run, if they fit in your credit limit |
+| Automatic renewals and mail forwarding | On an invoice | On your monthly invoice |
+
+Domain Chief creates the monthly invoice on the first day of the month. It covers everything from the previous month.
+
+Free operations never wait for payment. All prices in Domain Chief exclude VAT and other sales tax.
+
+## Understand your credit limit
+
+With monthly invoices, your domains start right away and you pay later. The credit limit is the most your team can have outstanding at one time.
+
+To see yours, open **Settings** and find **Credit limit** under **Invoicing**. It shows the amount still available and how much of the limit you have used. Teams that pay upfront do not have a credit limit, and neither do some teams with monthly invoices. They do not see this row.
+
+### What counts towards the limit
+
+- Charges that are not on an invoice yet, including automatic renewals and mail forwarding.
+- Transfers you have scheduled.
+- Invoices that are not paid yet. An invoice paid by direct debit counts until the bank completes the payment, which can take several days.
+
+Operations you pay for upfront do not use any credit. Teams that share a billing team also share one credit limit.
+
+### What happens when an order does not fit
+
+Domain Chief looks at the price of each domain separately. If it is higher than your available credit, you pay for that domain first. It then appears under [Pending payments](#pay-pending-domain-operations), while domains that do fit start right away.
+
+For example, you have €100 available and register twelve domains of €10 each. Ten start right away and go on your monthly invoice. The other two wait until you pay for them.
+
+- A name is not reserved while it waits for payment. Someone else can still register it.
+- A transfer that does not fit cannot be scheduled. Start it immediately and pay for it, or free up credit first.
+- Automatic renewals always continue, even when you have no credit left.
+- Orders placed through the API are refused if they do not fit, because there is no way to pay during the request. Nothing is ordered or charged. Domain Chief emails the team members who receive activity notifications, at most once a day.
+
+### Free up credit
+
+Pay your open invoices. Open **Settings** and select **View past invoices** to find them. The credit is available again shortly after the payment completes.
+
+Domains that already wait for payment do not start by themselves when credit becomes available. Pay for them, or [cancel the operation](#change-the-payment-before-paying) and order the domain again.
+
+### Get a higher limit
+
+New teams start with a low limit. It goes up automatically as you pay your monthly invoices. Expect the first increase about two months after you paid your first one, because banks can reverse a direct debit for weeks after the payment.
+
+If a payment fails, is overdue, or is disputed, the limit drops to zero. You then pay for every new order upfront. Paying the open invoice restores the limit, but after a disputed payment you need to contact us.
+
+Do you need more room sooner, for example to move a portfolio? [Contact us](/support#contact-us) before you place the orders.
+
 ## Pay pending domain operations
 
-Some teams pay for new registrations and incoming transfers before Domain Chief starts them. These operations appear with the **Pending payment** status and are collected into one payment.
+An operation that has to be paid first shows **Payment Required** on the domain page, or **Renewal payment pending** for a renewal. New registrations and transfers also get the **Pending payment** status. Domain Chief collects all waiting operations into one payment.
 
 When a payment is waiting, use the **Review and pay** button in the banner, or open **Settings** and select **Pending payments**.
 
@@ -36,15 +92,15 @@ Prices in the list exclude VAT and other sales tax. The final total is adjusted 
 
 Domain Chief confirms the payment before starting the listed operations. Leave the **Pending payments** page open while it says **Payment confirmation pending**; the page checks for an updated status automatically.
 
-After confirmation, the registrations and transfers start shortly. Open **Domains** to follow each operation. Payment does not guarantee that a registry will accept an operation, so [respond to any later action-required or failure notice](/domainchief/action-required) on the domain page.
+After confirmation, the operations start shortly. Open **Domains** to follow each operation. Payment does not guarantee that a registry will accept an operation, so [respond to any later action-required or failure notice](/domainchief/action-required) on the domain page.
 
 <Callout type="caution" title="Finish an active checkout before adding more domains">
-  Once checkout has started, you cannot add another registration or transfer to the payment. Complete or cancel that checkout first.
+  Once checkout has started, you cannot add another operation to the payment, and new orders that have to be paid first are blocked. Complete or cancel that checkout first.
 </Callout>
 
 ### Change the payment before paying
 
-Before checkout starts, open an individual pending domain and select **Cancel operation** if it should not be included. Cancelling a pending registration removes it from Domain Chief. Use this carefully and start a new request later if you still need the domain.
+Before checkout starts, open an individual pending domain and select **Cancel operation** if it should not be included. Cancelling a pending registration or transfer removes the domain from Domain Chief. Cancelling a renewal or owner change leaves the domain as it is. You can start a new request later.
 
 After checkout starts, individual operations cannot be removed. Select **Cancel checkout** on the payment page to return the complete payment to an editable state. The domain operations remain in the list and can be paid later.
 
@@ -113,11 +169,21 @@ The **Invoicing** section in **Settings** explains how the current team is bille
 
 These links can open the billing provider in a new tab. Team billing details are separate from domain registrant contacts; changing one does not update the other.
 
+### Pay invoices by direct debit
+
+If your team is invoiced via Stripe, you can link a bank account so invoices are paid by SEPA direct debit. You need the **Owner** or **Billing** [role](/accountchief/teams#choose-a-role).
+
+1. Open <ExternalLink href="https://account.chief.app/teams">**Teams**</ExternalLink> in Account Chief and select your team.
+2. Open **Billing** and select **Link bank account**.
+3. Confirm the account at your bank with iDEAL | Wero or Bancontact.
+
+You cannot start a new subscription with SEPA direct debit. Pay the first time with another method, such as iDEAL or a card.
+
 ### Pending payment or upcoming invoice?
 
 | If you see | What it means | Where to go |
 | --- | --- | --- |
-| **Pending payment** on a domain | The registration or transfer has not started because payment is required first. | **Settings → Pending payments** |
+| **Pending payment** or **Payment Required** on a domain | The operation has not started because payment is required first. | **Settings → Pending payments** |
 | An item on **Upcoming invoice** | The activity is already billable, or Domain Chief expects it in the shown invoice period. | **Settings → Preview upcoming invoice** |
 | An item on **Portfolio overview** | It contributes to the estimated renewal cost for the next 12 months. | **Settings → Portfolio overview** |
 
@@ -126,6 +192,14 @@ These links can open the billing provider in a new tab. Team billing details are
 ### Why is my registration or transfer not starting?
 
 Open the domain and check for **Payment Required**, then open **Pending payments**. The operation starts only after Domain Chief confirms the payment.
+
+### Why do I have to pay first when I have monthly invoices?
+
+The order does not fit in your [credit limit](#understand-your-credit-limit). Check **Credit limit** in **Settings**. Pay for the order now, or pay your open invoices first and then place it.
+
+### Why is my credit limit zero?
+
+An invoice is overdue, or a payment failed or was disputed. Open **View past invoices** in **Settings** and pay the open invoice. [Contact us](/support#contact-us) if everything is paid and the limit stays at zero.
 
 ### Why can I not add another domain to the payment?
 
