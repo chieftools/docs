@@ -171,7 +171,19 @@ Do not infer retry eligibility from `status: failed` alone. The notice action is
 - `400 Bad Request` indicates an unsupported TLD option, a missing registry requirement, or a required external handoff such as an agreement.
 - `401 Unauthorized` and `403 Forbidden` require corrected authentication, team selection, or scopes.
 - `409 Conflict` requires reconciliation with the current domain state.
-- `422 Unprocessable Content` means the submitted fields failed validation; preserve the customer's form and show field-level corrections.
+- `422 Unprocessable Content` means the submitted fields failed validation; preserve the customer's form and show field-level corrections. Check `code` first, because a reached credit limit uses the same status.
+
+### Handle a reached credit limit
+
+Teams with monthly invoices can have a [credit limit](/domainchief/billing-payments#understand-your-credit-limit). The API never queues an order that does not fit. It refuses the order, and nothing is registered or charged. This applies to registrations, transfers, paid renewals, and paid owner changes.
+
+| Status | `code` | What to do |
+| --- | --- | --- |
+| `422` | `payment.credit_limit_reached` | Stop submitting paid orders and alert the team. Retry after open invoices are paid, or place the order in the web app and pay for it there. |
+| `409` | `payment.order_in_progress` | Another order of the team is being processed. Wait a moment and retry. |
+| `503` | `payment.credit_unavailable` | The limit could not be checked. Wait for the number of seconds in `Retry-After` and retry. |
+
+Handle the limit per order. A cheaper domain can still fit after a more expensive one was refused. Automatic renewals are not affected.
 
 Do not log contact identity data, authorization headers, or complete request bodies. Keep operational logs to request IDs, your order reference, the canonical domain, response status, and returned Domain Chief resource ID.
 
